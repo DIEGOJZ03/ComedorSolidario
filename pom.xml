@@ -70,4 +70,21 @@
 
         </plugins>
     </build>
+    <profiles>
+        <!-- Para publicar un WAR completo sin incluir la conexion privada del desarrollador. -->
+        <profile>
+            <id>compartir</id>
+            <build>
+                <plugins>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-war-plugin</artifactId>
+                        <configuration>
+                            <packagingExcludes>WEB-INF/classes/db.properties</packagingExcludes>
+                        </configuration>
+                    </plugin>
+                </plugins>
+            </build>
+        </profile>
+    </profiles>
 </project>

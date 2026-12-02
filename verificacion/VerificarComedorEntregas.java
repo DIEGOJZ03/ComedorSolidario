@@ -247,7 +247,9 @@ class VerificarComedorEntregas {
   var conProblemas=http(cc,"/comedor/donaciones?filtro=problemas",null).body();
   check(conProblemas.contains("id=\"donacion-"+directa.getId()+"\"") && !conProblemas.contains("id=\"donacion-"+pendiente.getId()+"\""),"Filtro Con problemas muestra solo donaciones con revisión abierta");
   verificarBasicos(cc,tok);
-  Files.writeString(Path.of("../tmp/portal-comedor-fixture.properties"),"admin="+new UsuarioDAO().buscar(admin).getEmail()+"\ncomedor="+new UsuarioDAO().buscar(cuenta).getEmail()+"\npassword="+clave+"\nproducto="+pid+"\n",java.nio.charset.StandardCharsets.UTF_8);
+  verificarFormularioDonacion(ac,dc,cc,adminToken,tok);
+  Path fixture=Path.of("target","verificacion","portal-comedor-fixture.properties");Files.createDirectories(fixture.getParent());
+  Files.writeString(fixture,"admin="+new UsuarioDAO().buscar(admin).getEmail()+"\ncomedor="+new UsuarioDAO().buscar(cuenta).getEmail()+"\npassword="+clave+"\nproducto="+pid+"\n",java.nio.charset.StandardCharsets.UTF_8);
  }
 
  static void verificarBasicos(HttpClient cc,String tok)throws Exception {
@@ -271,5 +273,22 @@ class VerificarComedorEntregas {
    check(respuesta.statusCode()==200 && esperado.getKey().equals(guardada.getNombre()) && esperado.getValue().equals(guardada.getUnidad()),"Nombre y unidad del servidor para "+esperado.getKey()+": "+esperado.getValue());
    check(Objects.equals(opcion.get("productoId"),guardada.getProductoId()),"Referencia de catálogo existente u opcional conservada para "+esperado.getKey());
   }
+ }
+
+ static void verificarFormularioDonacion(HttpClient ac,HttpClient dc,HttpClient cc,String adminToken,String tok)throws Exception {
+  var pagina=http(dc,"/donante/donaciones/nueva",null);
+  check(pagina.statusCode()==200 && pagina.body().contains("name=\"productoSeleccionado\""),"Interfaz DONADOR de registro de donacion abre con catalogo");
+  int arroz=new ProductoDAO().listarActivos().stream().filter(p->"Arroz".equals(p.getNombre())).findFirst().orElseThrow().getId();
+  int antes=new DonacionDAO().historial(donador).size();
+  var datos=new HashMap<>(Map.of("csrf",csrf(pagina.body()),"comedorId",String.valueOf(comedor),"tipo","ALIMENTOS","productoSeleccionado",String.valueOf(arroz),"cantidad","1","unidad","kg","descripcion","Interfaz donacion "+marca,"modalidad","DIRECTA"));
+  var alta=http(dc,"/donante/donaciones/nueva",datos);
+  check(alta.statusCode()==200 && new DonacionDAO().historial(donador).size()==antes+1,"Formulario DONADOR registra donacion mediante su controlador y DAO");
+  Donacion creada=new DonacionDAO().historial(donador).stream().filter(d->d.getDescripcion().contains("Interfaz donacion "+marca)).findFirst().orElseThrow();
+  check("PENDIENTE".equals(creada.getEstado()) && "kg".equals(creada.getUnidad()),"Donacion de formulario persiste cantidad, unidad y estado inicial");
+  check(http(cc,"/comedor/donaciones",Map.of("csrf",tok,"id",String.valueOf(creada.getId()),"accion","aceptar","observaciones","Aceptada desde interfaz de prueba")).statusCode()==200,"COMEDOR acepta la donacion registrada por el formulario DONADOR");
+  check(http(cc,"/comedor/donaciones",Map.of("csrf",tok,"id",String.valueOf(creada.getId()),"accion","recibir","observaciones","Recepcion fisica de prueba","cantidadRecibida","1","constancia","INTERFAZ-"+marca,"confirmacionFisica","on")).statusCode()==200 && "ENTREGADA".equals(estado(creada.getId())),"Recepcion de formulario cierra la donacion nueva y guarda su constancia");
+  check(http(dc,"/donante/seguimiento",null).body().contains("INTERFAZ-"+marca),"DONADOR consulta la constancia de su donacion creada desde interfaz");
+  var registroAdmin=new HashMap<>(Map.of("csrf",adminToken,"accion","guardar","id","0","donanteId",String.valueOf(donador),"comedorId",String.valueOf(comedor),"tipo","ALIMENTOS","cantidad","1","unidad","kg","descripcion","Interfaz ADMIN "+marca));
+  check(http(ac,"/admin/donaciones",registroAdmin).statusCode()==200 && new DonacionDAO().historial(donador).stream().anyMatch(d->("Interfaz ADMIN "+marca).equals(d.getDescripcion())),"Formulario ADMIN registra donacion sin error de DAO");
  }
 }

@@ -1,5 +1,7 @@
 # Activación y pruebas manuales T3
 
+**Para descargarlo y ejecutarlo en otro equipo:** seguir primero [EJECUTAR_EN_OTRO_EQUIPO.md](EJECUTAR_EN_OTRO_EQUIPO.md). Incluye la conexion local, JDK/Maven/Tomcat y el orden de SQL para una instalacion nueva. Esta pagina conserva tambien instrucciones historicas de la migracion sobre una base existente.
+
 **Ampliación del 1 de diciembre de 2026:** antes de iniciar la versión actual también se debe aplicar manualmente `database/migracion_t3_comedor_entregas.sql`. Seguir [ROL_COMEDOR_Y_ENTREGAS.md](ROL_COMEDOR_Y_ENTREGAS.md), que actualiza roles, cantidades, límites y cierre de entregas. En los casos anteriores, sustituir la confirmación final por ADMIN por una recepción COMEDOR con constancia; ADMIN solo confirma el recojo físico. Esta guía antigua conserva el procedimiento de la primera migración.
 
 Revisión final: 11 de noviembre de 2026. Proyecto existente: `ComedorSolidario-yoel`. No se necesita crear otro proyecto ni importar otra base.

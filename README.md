@@ -1,5 +1,11 @@
 # LEEME - Comedor Solidario: rúbrica y funcionamiento
 
+## Ejecutar la version compartida en otro equipo
+
+Usar la rama `diego/mejoras-comedor-entregas`, **JDK 21 o superior**, **Tomcat 10.1** y una conexion MySQL configurada en ese equipo. Seguir [la guia de instalacion y diagnostico](docs/EJECUTAR_EN_OTRO_EQUIPO.md), que distingue una instalacion nueva de una base existente y explica los errores de Java/Maven/DAO.
+
+`preparar-equipo.ps1` comprueba el entorno y crea la configuracion local solo si no existe. `src/resources/db.properties` no se comparte: cada integrante completa su copia de `db.properties.example`. La version publicada en `dist` se genera con `mvn clean package -Pcompartir`, incluye las dependencias y excluye la conexion privada. Para ejecutar desde NetBeans, configurar la conexion local, Limpiar y construir, y Ejecutar.
+
 ## T3: confianza, acopio, recojos y rutas
 
 La versión actual amplía la T2. Antes de ejecutarla sobre la base habitual, aplicar manualmente `database/migracion_t3_logistica.sql` desde Workbench. No repetir el instalador inicial. Ver [activación y pruebas paso a paso](docs/EJECUCION_Y_PRUEBAS_MANUALES_T3.md), [guía de módulos y arquitectura](docs/T3_LOGISTICA.md), [pruebas T3](docs/VERIFICACION_T3.md), [diagrama de base de datos](docs/base-datos-t3.svg) y [archivos de la entrega](docs/ARCHIVOS_T3.md). Las secciones anteriores de T2 se conservan abajo como antecedentes; el alcance vigente de logística se describe en la guía T3.

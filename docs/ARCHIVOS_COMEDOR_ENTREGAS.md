@@ -10,6 +10,11 @@ Se conserva la rama diego/nuevas-mejoras. Inventario actualizado el 2 de diciemb
 - docs/roles-entregas-t3.puml
 - docs/VERIFICACION_COMEDOR_ENTREGAS.txt
 - docs/VERIFICACION_PORTAL_COMEDOR.txt
+- docs/VERIFICACION_EQUIPO_LIMPIO.md
+- docs/EJECUTAR_EN_OTRO_EQUIPO.md
+- preparar-equipo.ps1
+- dist/LEEME.md
+- dist/ComedorSolidario.war.sha256
 - src/java/com/comedorsolidario/controller/ConfiguracionServlet.java
 - src/java/com/comedorsolidario/controller/EntregaServlet.java
 - src/java/com/comedorsolidario/controller/PortalComedorServlet.java
@@ -18,6 +23,7 @@ Se conserva la rama diego/nuevas-mejoras. Inventario actualizado el 2 de diciemb
 - src/java/com/comedorsolidario/service/ResumenEntregasService.java
 - src/java/com/comedorsolidario/service/CatalogoNecesidadesService.java
 - verificacion/VerificarComedorEntregas.java
+- verificacion/VerificarInstalacionLimpia.java
 - web/views/admin/configuracion.jsp
 - web/views/comedor/dashboard.jsp
 - web/views/comedor/necesidades.jsp
@@ -60,4 +66,4 @@ Se conserva la rama diego/nuevas-mejoras. Inventario actualizado el 2 de diciemb
 - web/views/logistica/historial.jsp
 - web/views/logistica/recojos.jsp
 
-No se modificaron pom.xml, db.properties, nbactions.xml ni los datos habituales de MySQL. No se agregaron dependencias ni se subieron cambios a GitHub.
+Para compartir en otro equipo se agrego el perfil `compartir` en pom.xml, se actualizo dist/ComedorSolidario.war, se corrigio la plantilla db.properties.example y se amplio verificacion/DiagnosticoConexion.java. README.md enlaza la nueva guia de ejecucion. Se conservaron las credenciales locales de db.properties, nbactions.xml y los datos habituales de MySQL. No se agregaron dependencias Maven. La rama compartida es diego/mejoras-comedor-entregas; main no se modifica.
