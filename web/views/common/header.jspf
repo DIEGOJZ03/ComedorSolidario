@@ -9,7 +9,7 @@
         <link rel="icon" type="image/svg+xml" href="${ctx}/assets/img/logo.svg">
         <link rel="stylesheet" href="${ctx}/assets/vendor/bootstrap/bootstrap.min.css">
         <link rel="stylesheet" href="${ctx}/assets/css/styles.css?v=20261111-2">
-        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261202-3">
+        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261202-4">
     </head>
     <body>
         <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -52,25 +52,12 @@
                                             <li class="nav-item">
                                                 <a class="nav-link" href="${ctx}/donante/dashboard">Mi panel</a>
                                             </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/donaciones">Mis donaciones</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/perfil">Mi perfil</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/logistica/recojos">Mis recojos</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/logistica/historial">Historial</a>
-                                            </li>
-                                            <li class="nav-item"><a class="nav-link" href="${ctx}/donante/seguimiento">Entregas y cancelaciones</a></li>
                                         </c:otherwise>
                                     </c:choose>
                                     <li class="nav-item">
                                         <form method="post" action="${ctx}/logout">
                                             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                                            <button type="submit" class="btn btn-outline-secondary btn-sm">Cerrar sesión</button>
+                                            <button type="submit" class="btn btn-outline-secondary btn-sm text-nowrap">Cerrar sesión</button>
                                         </form>
                                     </li>
                                 </c:otherwise>
@@ -102,6 +89,18 @@
                     <a href="${ctx}/comedor/dashboard">Panel del comedor</a>
                     <a href="${ctx}/comedor/necesidades">Necesidades</a>
                     <a href="${ctx}/comedor/donaciones">Donaciones</a>
+                </div>
+            </nav>
+        </c:if>
+        <c:if test="${sessionScope.usuarioRol == 'DONADOR'}">
+            <nav class="admin-nav donador-nav" aria-label="Mi espacio de donador">
+                <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
+                    <a href="${ctx}/donante/dashboard">Mi panel</a>
+                    <a href="${ctx}/donante/donaciones">Mis donaciones</a>
+                    <a href="${ctx}/donante/seguimiento">Entregas y cancelaciones</a>
+                    <a href="${ctx}/donante/logistica/recojos">Mis recojos</a>
+                    <a href="${ctx}/donante/logistica/historial">Historial</a>
+                    <a href="${ctx}/donante/perfil">Mi perfil</a>
                 </div>
             </nav>
         </c:if>
