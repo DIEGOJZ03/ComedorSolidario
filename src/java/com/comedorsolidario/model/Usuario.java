@@ -11,6 +11,10 @@ public class Usuario {
     private String passwordHash;
     private String telefono;
     private String rol;
+    private Integer comedorId;
+
+    public Integer getComedorId() { return comedorId; }
+    public void setComedorId(Integer comedorId) { this.comedorId = comedorId; }
     private String estado;
     private LocalDateTime fechaRegistro;
 

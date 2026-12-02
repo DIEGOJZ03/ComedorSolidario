@@ -7,7 +7,7 @@ import java.util.*;
 public class UsuarioDAO extends JdbcDAO {
     /** Borrado físico; las claves foráneas impiden eliminar registros referenciados. */
     public void eliminar(int id) throws SQLException {
-        eliminarRegistro("DELETE FROM usuarios WHERE id=? AND rol='DONADOR'", id,
+        eliminarRegistro("DELETE FROM usuarios WHERE id=? AND rol IN ('DONADOR','COMEDOR')", id,
                 "El donador tiene donaciones relacionadas. No se eliminó la cuenta. Puedes desactivarla para conservar su historial.");
     }
 
@@ -66,6 +66,7 @@ public class UsuarioDAO extends JdbcDAO {
         o.setPasswordHash(rs.getString("password_hash"));
         o.setTelefono(rs.getString("telefono"));
         o.setRol(rs.getString("rol"));
+        o.setComedorId(rs.getObject("comedor_id", Integer.class));
         o.setEstado(rs.getString("estado"));
         o.setFechaRegistro(
                 rs.getTimestamp("fecha_registro") == null

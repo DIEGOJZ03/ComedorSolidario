@@ -9,7 +9,7 @@
         <link rel="icon" type="image/svg+xml" href="${ctx}/assets/img/logo.svg">
         <link rel="stylesheet" href="${ctx}/assets/vendor/bootstrap/bootstrap.min.css">
         <link rel="stylesheet" href="${ctx}/assets/css/styles.css?v=20261111-2">
-        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261111-2">
+        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261202-3">
     </head>
     <body>
         <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -45,6 +45,9 @@
                                                 <a class="nav-link" href="${ctx}/admin/dashboard">Administración</a>
                                             </li>
                                         </c:when>
+                                        <c:when test="${sessionScope.usuarioRol == 'COMEDOR'}">
+                                            <li class="nav-item"><a class="nav-link" href="${ctx}/comedor/dashboard">Mi comedor</a></li>
+                                        </c:when>
                                         <c:otherwise>
                                             <li class="nav-item">
                                                 <a class="nav-link" href="${ctx}/donante/dashboard">Mi panel</a>
@@ -61,6 +64,7 @@
                                             <li class="nav-item">
                                                 <a class="nav-link" href="${ctx}/donante/logistica/historial">Historial</a>
                                             </li>
+                                            <li class="nav-item"><a class="nav-link" href="${ctx}/donante/seguimiento">Entregas y cancelaciones</a></li>
                                         </c:otherwise>
                                     </c:choose>
                                     <li class="nav-item">
@@ -86,7 +90,18 @@
                     <a href="${ctx}/admin/usuarios">Usuarios</a>
                     <a href="${ctx}/admin/productos">Productos</a>
                     <a href="${ctx}/admin/campanias">Campañas</a>
+                    <a href="${ctx}/admin/entregas">Entregas e incidencias</a>
+                    <a href="${ctx}/admin/configuracion">Configuración</a>
 <a href="${ctx}/admin/logistica/puntos">Puntos de Acopio</a><a href="${ctx}/admin/logistica/recojos">Solicitudes de Recojo</a><a href="${ctx}/admin/logistica/rutas">Rutas de Recojo</a><a href="${ctx}/admin/logistica/alertas">Confianza</a>
+                </div>
+            </nav>
+        </c:if>
+        <c:if test="${sessionScope.usuarioRol == 'COMEDOR'}">
+            <nav class="admin-nav comedor-nav" aria-label="Gestión de mi comedor">
+                <div class="container d-flex flex-wrap gap-2 py-2">
+                    <a href="${ctx}/comedor/dashboard">Panel del comedor</a>
+                    <a href="${ctx}/comedor/necesidades">Necesidades</a>
+                    <a href="${ctx}/comedor/donaciones">Donaciones</a>
                 </div>
             </nav>
         </c:if>

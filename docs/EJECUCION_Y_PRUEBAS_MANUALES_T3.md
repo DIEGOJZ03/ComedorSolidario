@@ -1,5 +1,7 @@
 # Activación y pruebas manuales T3
 
+**Ampliación del 1 de diciembre de 2026:** antes de iniciar la versión actual también se debe aplicar manualmente `database/migracion_t3_comedor_entregas.sql`. Seguir [ROL_COMEDOR_Y_ENTREGAS.md](ROL_COMEDOR_Y_ENTREGAS.md), que actualiza roles, cantidades, límites y cierre de entregas. En los casos anteriores, sustituir la confirmación final por ADMIN por una recepción COMEDOR con constancia; ADMIN solo confirma el recojo físico. Esta guía antigua conserva el procedimiento de la primera migración.
+
 Revisión final: 11 de noviembre de 2026. Proyecto existente: `ComedorSolidario-yoel`. No se necesita crear otro proyecto ni importar otra base.
 
 ## 1. Migración en MySQL Workbench
@@ -64,7 +66,19 @@ Usar una cuenta DONADOR dedicada a pruebas y nombres claramente marcados PRUEBA 
 
 Completar primero las pruebas DIRECTA y ACOPIO antes de iniciar RECOJO evita agotar el cupo de dos aportes. Los pasos de confianza se realizan solo sobre la cuenta de pruebas. No es necesario borrar registros para terminar: desactivar los puntos y la cuenta de pruebas conserva la auditoría.
 
-## 4. Evidencia de Spring MVC
+## 4. Comprobar los ajustes del portal del comedor (2 de diciembre)
+
+1. Detener la ejecución anterior del proyecto en NetBeans, realizar Limpiar y construir y volver a Ejecutar el proyecto.
+2. En el navegador pulsar Ctrl+F5. Cerrar sesión y entrar con una cuenta COMEDOR activa y asignada a un comedor activo.
+3. Revisar la barra independiente: Panel del comedor, Necesidades y Donaciones. Al bajar debe quedar fija arriba y al subir debe volver a su lugar. Los avisos del panel deben abrir el filtro indicado.
+4. En Necesidades elegir un producto de primera necesidad: arroz/azúcar deben usar kg y agua/aceite litros. Guardar y editar. El nombre manual solo debe aparecer para Otro producto. Las necesidades activas deben aparecer para ADMIN y los donadores.
+5. En Donaciones probar Nuevas: por revisar y Aceptadas: por recibir. Un RECOJO todavía no recogido o un ACOPIO sin salida física no debe mostrar el formulario de recepción. Cuando se completen los pasos previos, abrir la donación y registrar solo lo que llegó físicamente.
+6. Dentro de Donaciones usar Recibidas para consultar cantidad y constancia. Usar el botón rojo ¿Tuviste algún incidente? para reportar un problema. La incidencia y la respuesta deben aparecer dentro de esa donación; el filtro Con problemas muestra las que tienen revisión abierta. Para cero recibido reportar el problema sin confirmar recepción.
+7. Como ADMIN, abrir Crear usuario: comprobar Contraseña y Repite la contraseña. Intentar guardarlas diferentes debe bloquear el alta. Repetir en el registro público. Entre 8 y 128 caracteres y coincidencia exacta son requisitos del servidor y del navegador.
+
+Estos ajustes no requieren ejecutar un SQL nuevo si ya se aplicó la migración del rol COMEDOR. Las comprobaciones automáticas de esta revisión están en `VERIFICACION_PORTAL_COMEDOR.txt` y se ejecutaron solo en la instancia de prueba 3308/18080. Recepciones registra ingresos; no representa stock disponible después del consumo.
+
+## 5. Evidencia de Spring MVC
 
 - `pom.xml`: dependencia directa `org.springframework:spring-webmvc:6.2.19`, empaquetada dentro del WAR junto con sus dependencias transitivas. Servlet API 6.0.0 es `provided`, la aporta Tomcat.
 - `web/WEB-INF/web.xml`: registra `org.springframework.web.servlet.DispatcherServlet` con nombre `logistica`, carga al arrancar y mapea `/admin/logistica/*`, `/donante/logistica/*` y `/acopio/*`.
@@ -73,7 +87,7 @@ Completar primero las pruebas DIRECTA y ACOPIO antes de iniciar RECOJO evita ago
 - `src/java/com/comedorsolidario/service/logistica/LogisticaService.java`: `@Service` detectado e inyectado por Spring; comparte reglas con los Servlets conservados. La persistencia usa los DAO y `ConexionBD` existentes.
 - En las pruebas de ejecución, Tomcat inicializó el servlet `logistica`; los formularios HTTP de alta de ruta, programación, parada, recogida y recepción respondieron correctamente y persistieron en MySQL aislado. No se deduce el funcionamiento solo de la presencia de la dependencia.
 
-## 5. Archivos de entrega
+## 6. Archivos de entrega
 
 - [Migración definitiva](../database/migracion_t3_logistica.sql).
 - [Clases del modelo](modelo-clases.puml), [diagrama técnico completo editable](clases-completas.puml) y [diagrama completo en SVG](ClasesCompletas.svg).

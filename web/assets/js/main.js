@@ -125,6 +125,30 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Validación de teléfonos celulares en Perú (9 dígitos que empiezan con 9), productos y límites de cantidad.
+document.addEventListener('DOMContentLoaded', () => {
+    document.querySelectorAll('[data-password-pair]').forEach(grupo => {
+        const clave = grupo.querySelector('[name="password"]');
+        const repetida = grupo.querySelector('[name="confirmacion"]');
+        const mensaje = grupo.querySelector('[data-password-message]');
+        const validar = () => {
+            const coincide = clave.value === repetida.value;
+            repetida.setCustomValidity(repetida.value && !coincide ? 'Las contraseñas no coinciden.' : '');
+            mensaje.textContent = !repetida.value ? 'Escribe la misma contraseña en ambos campos.'
+                : !coincide ? 'Las contraseñas no coinciden.'
+                : clave.value.length < 8 ? 'La contraseña debe tener al menos 8 caracteres.' : 'Las contraseñas coinciden.';
+            mensaje.classList.toggle('text-danger', Boolean(repetida.value) && (!coincide || clave.value.length < 8));
+            mensaje.classList.toggle('text-success', Boolean(repetida.value) && coincide && clave.value.length >= 8);
+        };
+        clave.addEventListener('input', validar);
+        repetida.addEventListener('input', validar);
+        clave.form.addEventListener('submit', event => {
+            validar();
+            if (!clave.form.checkValidity()) { event.preventDefault(); clave.form.reportValidity(); }
+        });
+        validar();
+    });
+});
+
 window.configurarValidacionBloqueCantidad = (scope) => {
     const tipo = scope.querySelector('[data-tipo-cantidad]');
     const unidad = scope.querySelector('[data-unidad-cantidad]');
@@ -270,16 +294,32 @@ document.addEventListener('DOMContentLoaded', () => {
     if (prodNecesidad) {
         const inputNombre = document.getElementById('nombre');
         const selectUnidad = document.getElementById('unidad');
-        prodNecesidad.addEventListener('change', () => {
+        const actualizarProductoNecesidad = () => {
             const opt = prodNecesidad.selectedOptions[0];
-            if (opt && opt.value) {
+            const vinculado = Boolean(opt && opt.value && opt.value !== 'OTRO');
+            if (vinculado) {
                 if (inputNombre && opt.dataset.nombre) inputNombre.value = opt.dataset.nombre;
                 if (selectUnidad && opt.dataset.unidad) {
                     selectUnidad.value = opt.dataset.unidad;
                     selectUnidad.dispatchEvent(new Event('change'));
                 }
             }
-        });
+            if (prodNecesidad.closest('[data-necesidad-catalogo]')) {
+                const grupoNombre = prodNecesidad.form.querySelector('[data-nombre-necesidad]');
+                const manual = opt && opt.value === 'OTRO';
+                if (grupoNombre) grupoNombre.hidden = !manual;
+                if (inputNombre) {
+                    inputNombre.readOnly = vinculado;
+                    inputNombre.disabled = !manual;
+                    inputNombre.required = Boolean(manual);
+                }
+                if (selectUnidad) Array.from(selectUnidad.options).forEach(unidad => {
+                    unidad.disabled = vinculado && unidad.value !== opt.dataset.unidad;
+                });
+            }
+        };
+        prodNecesidad.addEventListener('change', actualizarProductoNecesidad);
+        if (prodNecesidad.closest('[data-necesidad-catalogo]')) actualizarProductoNecesidad();
     }
 });
 

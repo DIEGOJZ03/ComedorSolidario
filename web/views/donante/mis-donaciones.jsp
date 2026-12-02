@@ -5,10 +5,10 @@
 <div class="page-heading">
     <p class="eyebrow">El recorrido de tu ayuda</p>
     <h1>Mis donaciones</h1>
-    <p class="text-secondary">Pendiente → Aceptada → Entregada. El administrador confirma cada avance.</p>
+    <p class="text-secondary">Pendiente → Aceptada → Entregada. El administrador coordina y el comedor confirma la recepción.</p>
 </div>
 <a class="btn btn-primary mb-4" href="${ctx}/donante/donaciones/nueva">Registrar otra donación</a>
-<div class="panel table-responsive">
+<a class="btn btn-outline-primary mb-4" href="${ctx}/donante/seguimiento">Ver constancias, incidencias y cancelar aportes</a><div class="panel table-responsive">
     <table class="table align-middle">
         <thead>
             <tr>

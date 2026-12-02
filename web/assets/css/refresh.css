@@ -169,6 +169,50 @@ body { background:var(--paper); }
 @media(max-width:380px) { .dashboard-metrics { grid-template-columns:1fr; } .metric-card>.icon-tile { float:right; } .help-grid { grid-template-columns:1fr; } .help-step+.help-step { border-left:0; border-top:1px solid var(--line); } }
 @media(prefers-reduced-motion:reduce) { .comedor-card,.module-card { transition:none; } .comedor-card:hover,.module-card:hover { transform:none; } }
 .photo-editor { margin-top:1rem; border-top:1px solid var(--line); padding-top:1.5rem; }
+/* Gestión del comedor y seguimiento de donaciones. */
+.comedor-nav { position:sticky; top:0; z-index:1030; box-shadow:0 3px 10px #102c2520; }
+.donation-card, #formulario-necesidad { scroll-margin-top:6rem; }
+.incident-question>summary { display:inline-block; padding:.6rem 1rem; border:1px solid #b74236; border-radius:.6rem; color:#a32e25; background:#fff7f5; }
+.incident-question>summary:hover { color:white; background:#a32e25; }
+.donation-issues { margin-top:1rem; padding:1rem; border-left:3px solid #bd7830; border-radius:.4rem; background:#fff8eb; }
+.comedor-nav a[aria-current="page"] { background:var(--lime,#d9eea0); color:var(--brand-dark); font-weight:700; }
+.comedor-metrics { grid-template-columns:repeat(4,minmax(0,1fr)); }
+.comedor-metrics>a { text-decoration:none; color:var(--ink); }
+.comedor-metrics>a:hover { border-color:var(--brand); }
+.comedor-notice { display:flex; align-items:center; gap:1rem; padding:1rem 0; border-bottom:1px solid var(--line); text-decoration:none; color:var(--ink); }
+.comedor-notice>span:nth-child(2) { flex:1; min-width:0; }
+.comedor-notice strong,.comedor-notice small { display:block; }
+.comedor-notice small { color:var(--muted); margin-top:.25rem; }
+.notice-count { display:grid; place-items:center; flex:0 0 2.4rem; min-height:2.4rem; border-radius:50%; background:#edf2e0; color:var(--brand-dark); font-weight:700; }
+.delivery-guide { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:2rem; padding-left:1.2rem; margin:1.5rem 0; }
+.delivery-guide span { display:block; font-size:.85rem; color:var(--muted); margin-top:.5rem; }
+.delivery-filters { display:flex; gap:.6rem; flex-wrap:wrap; margin:1.5rem 0; }
+.delivery-filters>a { display:flex; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:.7rem; background:white; padding:.6rem .85rem; text-decoration:none; color:var(--ink); font-size:.85rem; }
+.delivery-filters>a.is-selected { background:var(--brand-dark); color:white; border-color:var(--brand-dark); }
+.filter-count { display:inline-block; background:#eef1e6; color:var(--brand-dark); font-size:.75rem; border-radius:1rem; padding:.15rem .5rem; font-family:var(--font-body); }
+.donation-card-heading { display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:1rem; }
+.donation-card-heading>div { flex:1; min-width:min(100%,220px); }
+.donation-card h2,.donation-card p,.delivery-data dd { overflow-wrap:anywhere; }
+.delivery-status { display:inline-block; padding:.35rem .7rem; border-radius:1rem; background:#edf1e9; font-size:.78rem; font-weight:650; }
+.status-revisar,.status-espera { background:#fff2d7; color:#795015; }
+.status-recibir { background:#e5eef8; color:#31587f; }
+.status-recibidas { background:#e3efdf; color:#2a5b37; }
+.status-cerradas { background:#f0eeeb; color:#66635b; }
+.delivery-data { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:1rem; margin:1.5rem 0; }
+.donation-card-comedor .delivery-data { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.delivery-data dt { font-weight:500; font-size:.75rem; color:var(--muted); }
+.delivery-data dd { margin:.25rem 0 0; font-size:.9rem; }
+.delivery-steps { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:.6rem; list-style:none; padding:0; font-size:.78rem; margin:1.5rem 0; }
+.delivery-steps li { padding:.7rem; background:#f2f2ed; border-top:3px solid #d9ddd3; border-radius:.25rem; color:var(--muted); }
+.delivery-steps .is-complete { background:#edf3e8; border-color:#9ab68c; color:#3c613b; }
+.delivery-steps .is-current { background:#e3eed9; border-color:var(--brand); color:var(--brand-dark); font-weight:700; }
+.delivery-next { background:#f3f5ec; border-left:3px solid var(--brand); padding:1rem; border-radius:.3rem; }
+.delivery-action { margin-top:1.2rem; padding-top:1.2rem; border-top:1px solid var(--line); }
+.delivery-action>summary,.delivery-history>summary { font-weight:650; color:var(--brand-dark); cursor:pointer; }
+.receipt-summary { padding:1.1rem; border-radius:.6rem; background:#edf4e9; margin:1rem 0; }
+.receipt-summary p { margin-bottom:.5rem; }
+@media(max-width:991px) { .comedor-metrics,.delivery-data,.donation-card-comedor .delivery-data { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:575px) { .comedor-metrics,.delivery-guide { grid-template-columns:1fr; } .delivery-steps { grid-template-columns:repeat(2,minmax(0,1fr)); } .delivery-data { gap:.8rem; } .delivery-filters>a { flex:1 1 auto; justify-content:center; } }
 .photo-editor-grid { display:grid; grid-template-columns:minmax(180px,280px) minmax(0,1fr); gap:1.5rem; align-items:start; }
 .photo-preview { border-radius:1rem; overflow:hidden; border:1px solid var(--line); }
 .photo-preview .comedor-photo { height:190px; }

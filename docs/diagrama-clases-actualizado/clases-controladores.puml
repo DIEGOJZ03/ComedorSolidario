@@ -1,0 +1,189 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F8F4
+skinparam classBorderColor #24634D
+skinparam ArrowColor #6B7881
+skinparam ArrowFontSize 9
+skinparam nodesep 35
+skinparam ranksep 55
+hide empty members
+title Comedor Solidario — Controladores y seguridad
+package "com.comedorsolidario.config" as config #F1F8F4 {
+class "LogisticaConfig" as config_LogisticaConfig <<Spring Configuration>> {
+  {method} + LogisticaConfig()
+  {method} + vistas() : InternalResourceViewResolver
+}
+}
+package "com.comedorsolidario.controller" as controller #EAF2FD {
+class "AdminCampaniaServlet" as controller_AdminCampaniaServlet <<Servlet>> {
+  {method} + AdminCampaniaServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminComedorServlet" as controller_AdminComedorServlet <<Servlet>> {
+  {method} + AdminComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - cargarOpciones(r : HttpServletRequest, c : Comedor) : void
+}
+class "AdminDashboardServlet" as controller_AdminDashboardServlet <<Servlet>> {
+  {method} + AdminDashboardServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminDonacionServlet" as controller_AdminDonacionServlet <<Servlet>> {
+  {method} + AdminDonacionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminProductoServlet" as controller_AdminProductoServlet <<Servlet>> {
+  {method} + AdminProductoServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminUsuarioServlet" as controller_AdminUsuarioServlet <<Servlet>> {
+  {method} + AdminUsuarioServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+abstract class "BaseServlet" as controller_BaseServlet <<Servlet>> {
+  {method} + BaseServlet()
+  {method} # doGet(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # doPost(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - ejecutar(r : HttpServletRequest, s : HttpServletResponse, post : boolean) : void
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # vista(r : HttpServletRequest, s : HttpServletResponse, ruta : String) : void
+  {method} # ir(r : HttpServletRequest, s : HttpServletResponse, ruta : String, mensaje : String) : void
+  {method} # usuarioId(r : HttpServletRequest) : int
+}
+class "ComedorServlet" as controller_ComedorServlet <<Servlet>> {
+  {method} + ComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "ConfiguracionServlet" as controller_ConfiguracionServlet <<Servlet>> {
+  {method} + ConfiguracionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "DonacionServlet" as controller_DonacionServlet <<Servlet>> {
+  {method} + DonacionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "DonadorDashboardServlet" as controller_DonadorDashboardServlet <<Servlet>> {
+  {method} + DonadorDashboardServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "EntregaServlet" as controller_EntregaServlet <<Servlet>> {
+  {method} + EntregaServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "FotoComedorServlet" as controller_FotoComedorServlet <<Servlet>> {
+  {method} + FotoComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "InicioServlet" as controller_InicioServlet <<Servlet>> {
+  {method} + InicioServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "LoginServlet" as controller_LoginServlet <<Servlet>> {
+  {method} + LoginServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - destino(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "LogoutServlet" as controller_LogoutServlet <<Servlet>> {
+  {method} + LogoutServlet()
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "NecesidadServlet" as controller_NecesidadServlet <<Servlet>> {
+  {method} + NecesidadServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "PerfilServlet" as controller_PerfilServlet <<Servlet>> {
+  {method} + PerfilServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "PortalComedorServlet" as controller_PortalComedorServlet <<Servlet>> {
+  {method} + PortalComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "RegistroServlet" as controller_RegistroServlet <<Servlet>> {
+  {method} + RegistroServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+}
+package "com.comedorsolidario.controller.logistica" as controller_logistica #EAF2FD {
+class "LogisticaController" as controller_logistica_LogisticaController <<Spring MVC>> {
+  {field} - service : LogisticaService
+  {method} + LogisticaController(service : LogisticaService)
+  {method} - admin(r : HttpServletRequest) : boolean
+  {method} - exigirAdmin(r : HttpServletRequest) : void
+  {method} - usuario(r : HttpServletRequest) : int
+  {method} - ok(r : HttpServletRequest, path : String, mensaje : String) : String
+  {method} + puntos(r : HttpServletRequest, m : Model) : String
+  {method} + guardarPunto(r : HttpServletRequest) : String
+  {method} + recojos(r : HttpServletRequest, m : Model) : String
+  {method} + coordinar(r : HttpServletRequest) : String
+  {method} + rutas(r : HttpServletRequest, m : Model) : String
+  {method} + ruta(r : HttpServletRequest) : String
+  {method} + historial(r : HttpServletRequest, m : Model) : String
+  {method} + cuenta(r : HttpServletRequest) : String
+  {method} + cerrar(r : HttpServletRequest) : String
+  {method} + alertas(r : HttpServletRequest, m : Model) : String
+  {method} + validacion(e : IllegalArgumentException, s : HttpServletResponse, m : Model) : String
+  {method} + persistencia(e : SQLException, r : HttpServletRequest, s : HttpServletResponse, m : Model) : String
+}
+}
+package "com.comedorsolidario.filter" as filter #F1F8F4 {
+class "SeguridadFilter" as filter_SeguridadFilter {
+  {method} + SeguridadFilter()
+  {method} + doFilter(request : ServletRequest, response : ServletResponse, chain : FilterChain) : void
+}
+}
+class "jakarta.servlet.http.HttpServlet" as HttpServlet <<externa Jakarta>>
+HttpServlet <|-- controller_BaseServlet
+interface "jakarta.servlet.Filter" as Filter <<externa Jakarta>>
+Filter <|.. filter_SeguridadFilter
+controller_BaseServlet <|-- controller_AdminCampaniaServlet
+controller_BaseServlet <|-- controller_AdminComedorServlet
+controller_BaseServlet <|-- controller_AdminDashboardServlet
+controller_BaseServlet <|-- controller_AdminDonacionServlet
+controller_BaseServlet <|-- controller_AdminProductoServlet
+controller_BaseServlet <|-- controller_AdminUsuarioServlet
+controller_BaseServlet <|-- controller_ComedorServlet
+controller_BaseServlet <|-- controller_ConfiguracionServlet
+controller_BaseServlet <|-- controller_DonacionServlet
+controller_BaseServlet <|-- controller_DonadorDashboardServlet
+controller_BaseServlet <|-- controller_EntregaServlet
+controller_BaseServlet <|-- controller_FotoComedorServlet
+controller_BaseServlet <|-- controller_InicioServlet
+controller_BaseServlet <|-- controller_LoginServlet
+controller_BaseServlet <|-- controller_LogoutServlet
+controller_BaseServlet <|-- controller_NecesidadServlet
+controller_BaseServlet <|-- controller_PerfilServlet
+controller_BaseServlet <|-- controller_PortalComedorServlet
+controller_BaseServlet <|-- controller_RegistroServlet
+legend bottom
+  Código real del 1 de diciembre de 2026. + público · - privado · # protegido · ~ paquete.
+  Líneas continuas con cardinalidad: relaciones del dominio implementadas por campos ID.
+  Triángulo: herencia/implementación. Línea punteada: dependencia Java observada en el fuente.
+  Relaciones por ID no equivalen a atributos de tipo objeto. Sin clases ni servicios inventados.
+endlegend
+@enduml

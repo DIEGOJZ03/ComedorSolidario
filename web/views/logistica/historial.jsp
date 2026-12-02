@@ -4,7 +4,7 @@
 <%@ include file="/views/common/header.jspf" %>
 <div class="page-heading">
 <h1>Historial de donaciones</h1></div>
-<p>Incluye aportes activos e inactivos, rechazos e incumplimientos. Los cambios de estado corresponden a la administración.</p>
+<p>Incluye aportes activos e inactivos, rechazos e incumplimientos. Cada cambio conserva al actor: el administrador coordina, el comedor recibe y el donador puede cancelar antes de programación o custodia.</p>
 <div class="panel table-responsive">
 <table class="table">
 <thead>

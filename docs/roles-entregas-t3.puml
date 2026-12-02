@@ -1,0 +1,104 @@
+@startuml RolesEntregasT3
+title Comedor Solidario: ampliación de roles, entregas y configuración
+left to right direction
+skinparam classAttributeIconSize 0
+hide empty members
+actor ADMIN
+actor DONADOR
+actor COMEDOR
+package "Vista JSP" {
+ artifact "comedor/dashboard.jsp\ncomedor/necesidades.jsp" as VComedor
+ artifact "entregas/listar.jsp" as VEntrega
+ artifact "admin/configuracion.jsp\nadmin/usuarios/*.jsp" as VAdmin
+}
+package "Controlador Servlet" {
+ class SeguridadFilter
+ class BaseServlet
+ class PortalComedorServlet
+ class EntregaServlet
+ class ConfiguracionServlet
+ class AdminUsuarioServlet
+ class AdminDonacionServlet
+ class DonacionServlet
+}
+package "MVC Spring de logística (existente)" {
+ class LogisticaController <<Controller>>
+ class LogisticaService <<Service>>
+ class LogisticaConfig <<Configuration>>
+}
+package "Modelo y persistencia" {
+ class Usuario {
+  rol : String
+  comedorId : Integer
+ }
+ class Comedor
+ class Donacion
+ class Necesidad
+ class EntregaDAO {
+  decidir()
+  recepcion()
+  acopio()
+  cancelar()
+  incidencia()
+  resolver()
+ }
+ class ConfiguracionDAO
+ class NecesidadDAO
+ class UsuarioDAO
+ class DonacionDAO
+ class LogisticaDAO
+ class JdbcDAO
+ class ConexionBD
+}
+database "MySQL\nTablas originales + logística\nusuarios.comedor_id\nconfiguracion\nrecepciones_donacion\nincidencias_entrega" as BD
+ADMIN --> VAdmin
+ADMIN --> VEntrega : coordina / resuelve
+DONADOR --> VEntrega : consulta / cancela antes de custodia
+COMEDOR --> VComedor : necesidades propias
+COMEDOR --> VEntrega : evalúa / recibe / reporta
+VComedor --> PortalComedorServlet : GET / POST + CSRF
+VEntrega --> EntregaServlet : GET / POST + CSRF
+VAdmin --> ConfiguracionServlet
+VAdmin --> AdminUsuarioServlet
+BaseServlet <|-- PortalComedorServlet
+BaseServlet <|-- EntregaServlet
+BaseServlet <|-- ConfiguracionServlet
+BaseServlet <|-- AdminUsuarioServlet
+BaseServlet <|-- AdminDonacionServlet
+BaseServlet <|-- DonacionServlet
+SeguridadFilter ..> BaseServlet : sesión, rol, comedor y CSRF
+PortalComedorServlet --> NecesidadDAO
+PortalComedorServlet --> EntregaDAO
+EntregaServlet --> EntregaDAO
+ConfiguracionServlet --> ConfiguracionDAO
+AdminUsuarioServlet --> LogisticaService
+AdminUsuarioServlet --> UsuarioDAO
+AdminDonacionServlet --> EntregaDAO : aceptación administrativa
+DonacionServlet --> LogisticaService
+LogisticaConfig ..> LogisticaController
+LogisticaController --> LogisticaService
+LogisticaService --> LogisticaDAO
+LogisticaDAO --> DonacionDAO
+LogisticaDAO --> EntregaDAO : autorización ADMIN
+Usuario "0..*" --> "0..1" Comedor : asignación COMEDOR
+Donacion "0..*" --> "1" Comedor
+Necesidad "0..*" --> "1" Comedor
+EntregaDAO ..> JdbcDAO : transacción + FOR UPDATE
+ConfiguracionDAO --|> JdbcDAO
+NecesidadDAO --|> JdbcDAO
+UsuarioDAO --|> JdbcDAO
+DonacionDAO --|> JdbcDAO
+JdbcDAO --> ConexionBD : PreparedStatement
+ConexionBD --> BD : JDBC
+note bottom of EntregaDAO
+ Una constancia por donación. Solo COMEDOR destinatario activo recibe.
+ Recojo: exige RECOGIDO; acopio: exige ingreso y salida.
+ Recepción parcial abre incidencia; ADMIN registra su resolución.
+ Las tablas nuevas se consultan con mapas JDBC, sin beans ficticios.
+end note
+note bottom of BaseServlet
+ Respuesta: forward a JSP o redirect después del POST.
+ Maven genera WAR para Apache Tomcat 10.1.
+ Los módulos originales se conservan.
+end note
+@enduml

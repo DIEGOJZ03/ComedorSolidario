@@ -54,6 +54,6 @@ public class LoginServlet extends BaseServlet {
         r.getSession().removeAttribute("retornoDonacion");
         if ("DONADOR".equals(rol) && retorno instanceof Integer)
             ir(r, s, "/donante/donaciones/nueva?comedorId=" + retorno, null);
-        else ir(r, s, "ADMIN".equals(rol) ? "/admin/dashboard" : "/donante/dashboard", null);
+        else ir(r, s, "ADMIN".equals(rol) ? "/admin/dashboard" : "COMEDOR".equals(rol) ? "/comedor/dashboard" : "/donante/dashboard", null);
     }
 }

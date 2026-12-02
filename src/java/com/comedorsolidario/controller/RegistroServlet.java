@@ -27,9 +27,7 @@ public class RegistroServlet extends BaseServlet {
             u.setApellido(texto(r, "apellido", 80, true));
             u.setTelefono(telefono(r.getParameter("telefono")));
             u.setEmail(email(r));
-            String clave = password(r);
-            if (!clave.equals(r.getParameter("confirmacion")))
-                throw new IllegalArgumentException("Las contraseñas no coinciden.");
+            String clave = passwordConfirmada(r);
             UsuarioDAO dao = new UsuarioDAO();
             if (dao.buscarEmail(u.getEmail()) != null)
                 throw new IllegalArgumentException("Este correo ya está registrado.");

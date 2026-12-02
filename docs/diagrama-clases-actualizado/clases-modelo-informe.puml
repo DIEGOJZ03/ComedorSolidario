@@ -1,0 +1,188 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F8F4
+skinparam classBorderColor #24634D
+skinparam ArrowColor #6B7881
+skinparam ArrowFontSize 9
+skinparam nodesep 35
+skinparam ranksep 55
+hide empty members
+title Comedor Solidario — Diagrama de clases del modelo de negocio
+left to right direction
+class "Campania" as model_Campania {
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - fechaInicio : LocalDate
+  {field} - fechaFin : LocalDate
+  {field} - estado : String
+  {method} + Campania()
+}
+class "Comedor" as model_Comedor {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - direccion : String
+  {field} - zona : String
+  {field} - distrito : String
+  {field} - provincia : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + Comedor()
+  {method} + Comedor(id : int)
+}
+class "DetalleRutaRecojo" as model_DetalleRutaRecojo {
+  {field} - rutaId : int
+  {field} - solicitudId : int
+  {field} - orden : int
+  {field} - direccion : String
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - estado : String
+  {field} - donador : String
+  {method} + DetalleRutaRecojo()
+}
+class "Donacion" as model_Donacion {
+  {field} - modalidad : String
+  {field} - puntoAcopioId : Integer
+  {field} - puntoAcopioNombre : String
+  {field} - motivo : String
+  {field} - estadoRecojo : String
+  {field} - activo : boolean
+  {field} - id : int
+  {field} - donanteId : int
+  {field} - comedorId : int
+  {field} - tipo : String
+  {field} - cantidad : BigDecimal
+  {field} - unidad : String
+  {field} - descripcion : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {field} - fechaEntrega : LocalDateTime
+  {field} - comedorNombre : String
+  {field} - donanteNombre : String
+  {method} + Donacion()
+  {method} + Donacion(id : int)
+}
+class "Necesidad" as model_Necesidad {
+  {field} - productoId : Integer
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - cantidadNecesaria : BigDecimal
+  {field} - unidad : String
+  {field} - prioridad : String
+  {field} - estado : String
+  {field} - comedorNombre : String
+  {method} + Necesidad()
+  {method} + Necesidad(id : int)
+}
+class "Producto" as model_Producto {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - unidad : String
+  {field} - estado : String
+  {method} + Producto()
+}
+class "PuntoAcopio" as model_PuntoAcopio {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarios : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {method} + PuntoAcopio()
+}
+class "ResumenProducto" as model_ResumenProducto {
+  {field} {static} - LITROS_POR_ENVASE : BigDecimal
+  {field} - nombre : String
+  {field} - unidad : String
+  {field} - cantidadTotal : BigDecimal
+  {field} - necesidades : List<Necesidad>
+  {method} + ResumenProducto(nombre : String, unidad : String, necesidades : List<Necesidad>)
+  {method} + getEnvases20Litros() : BigDecimal
+  {method} + getLitrosRestantes() : BigDecimal
+}
+class "RutaRecojo" as model_RutaRecojo {
+  {field} - id : int
+  {field} - fecha : LocalDate
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {method} + RutaRecojo()
+}
+class "SolicitudRecojo" as model_SolicitudRecojo {
+  {field} - id : int
+  {field} - donacionId : int
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarioPreferido : String
+  {field} - telefono : String
+  {field} - horarioProgramado : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {field} - donador : String
+  {field} - email : String
+  {field} - descripcion : String
+  {field} - comedor : String
+  {field} - fechaPreferida : LocalDate
+  {field} - fechaProgramada : LocalDate
+  {method} + SolicitudRecojo()
+}
+class "Usuario" as model_Usuario {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - apellido : String
+  {field} - email : String
+  {field} - passwordHash : String
+  {field} - telefono : String
+  {field} - rol : String
+  {field} - comedorId : Integer
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + Usuario()
+  {method} + Usuario(id : int)
+}
+model_Comedor "0..1" -- "0..*" model_Usuario : comedorId (asignación por ID)
+model_Usuario "1" -- "0..*" model_Donacion : donanteId (ID)
+model_Comedor "1" -- "0..*" model_Donacion : comedorId (ID)
+model_Comedor "1" -- "0..*" model_Necesidad : comedorId (ID)
+model_Producto "0..1" -- "0..*" model_Necesidad : productoId (ID)
+model_Comedor "1" -- "0..*" model_Campania : comedorId (ID)
+model_PuntoAcopio "0..1" -- "0..*" model_Donacion : puntoAcopioId (ID)
+model_Donacion "1" -- "0..1" model_SolicitudRecojo : donacionId (ID)
+model_RutaRecojo "1" -- "0..*" model_DetalleRutaRecojo : rutaId (ID)
+model_SolicitudRecojo "1" -- "0..*" model_DetalleRutaRecojo : solicitudId (ID)
+model_ResumenProducto "0..*" o-- "0..*" model_Necesidad : necesidades (List compartida)
+legend bottom
+  Código real del 1 de diciembre de 2026. + público · - privado · # protegido · ~ paquete.
+  Líneas continuas con cardinalidad: relaciones del dominio implementadas por campos ID.
+  Triángulo: herencia/implementación. Línea punteada: dependencia Java observada en el fuente.
+  Se omiten accesores triviales get/set/is; se conservan atributos, constructores y operaciones calculadas.
+  Relaciones por ID no equivalen a atributos de tipo objeto. Sin clases ni servicios inventados.
+  Usuario.rol es String: ADMIN / DONADOR / COMEDOR. No hay subclases por rol; COMEDOR usa comedorId.
+endlegend
+@enduml

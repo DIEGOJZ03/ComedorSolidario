@@ -1,0 +1,120 @@
+@startuml secuencia-registro-donacion-t3
+title Registro de una donación · recorrido real de petición y respuesta
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam titleFontSize 24
+skinparam shadowing false
+skinparam sequenceMessageAlign center
+skinparam maxMessageSize 250
+skinparam ParticipantPadding 12
+skinparam BoxPadding 10
+skinparam sequence {
+  ArrowColor #35546B
+  LifeLineBorderColor #8798A5
+  ParticipantBackgroundColor #E7F0FF
+  ParticipantBorderColor #35546B
+  GroupBackgroundColor #F7F9FA
+}
+autonumber
+
+actor "DONADOR\nNavegador" as U
+box "Apache Tomcat 10.1 · aplicación /ComedorSolidario" #F6F9FC
+  participant "SeguridadFilter" as F
+  participant "DonacionServlet\nhereda BaseServlet" as C
+  participant "LogisticaService" as S #FFF3D7
+  participant "LogisticaDAO" as L #F0EAF8
+  participant "JdbcDAO\n+ ConexionBD" as J #F0EAF8
+  participant "DonacionDAO\n+ SolicitudRecojoDAO" as D #F0EAF8
+  boundary "JSP\nweb/views/donante/" as V #E3F4F4
+end box
+database "MySQL\ncomedor_solidario" as DB #FFF3D7
+
+note over U,DB
+  Flujo válido con sesión DONADOR activa. Las URL son relativas al contexto /ComedorSolidario.
+  Cada consulta JDBC usa Connection.prepareStatement(...), parámetros y cierre de recursos.
+  En este caso el servicio se crea con new; no se usa DispatcherServlet ni inyección Spring.
+end note
+
+group A · Mostrar el formulario
+  U -> F : GET /donante/donaciones/nueva
+  F -> F : verificar sesión, rol y cuenta activa\nUsuarioDAO.buscar(usuarioId)
+  F -> C : chain.doFilter(...) → BaseServlet.doGet() → get()
+  C -> C : formulario(r, s)\nPuntoAcopioDAO.listar(true)\nUsuarioDAO.buscar(usuarioId)\nComedorDAO.listar(true, ...)
+  note right of C
+    Estas llamadas consultan MySQL por JdbcDAO.
+    Se agrupan para mantener legible la secuencia.
+  end note
+  C -> V : BaseServlet.vista(...) → forward\nrealizar-donacion.jsp + puntos, perfil, comedores
+  V --> U : HTTP 200 · HTML del formulario\nmodalidad DIRECTA / ACOPIO / RECOJO
+end
+
+group B · Registrar la donación (una transacción)
+  U -> F : POST /donante/donaciones/nueva\ndatos del formulario + csrf
+  F -> F : verificar sesión, rol, cuenta activa y CSRF
+  F -> C : chain.doFilter(...) → BaseServlet.doPost() → post()
+  C -> C : ValidacionUtil: validar datos\ncrear Donacion d; donanteId desde la sesión\nsi RECOJO: crear SolicitudRecojo s y validar fecha
+  C -> S : new LogisticaService().registrar(d, s)
+  S -> L : registrar(d, s)
+  L -> J : transaccion(trabajo)
+  J -> J : ConexionBD.getConnection()\nDriverManager.getConnection(...)\nConnection.setAutoCommit(false)
+  J -> L : ejecutar trabajo(c) con la misma conexión
+  L -> D : DonacionDAO.registrar(c, d)
+  D -> J : comprobarCupo(c, donanteId, 0)\nfila(...) / filas(...) con SELECT ... FOR UPDATE
+  J -> DB : PreparedStatement: bloquear usuario\ny consultar aportes abiertos del donador
+  DB --> J : perfil, estado de cuenta y donaciones abiertas
+  J --> D : datos para comprobar perfil completo y cupo < 2
+  opt Modalidad ACOPIO
+    D -> J : fila(c, SELECT estado ... FOR UPDATE, puntoAcopioId)
+    J -> DB : consultar punto de acopio con parámetro
+    DB --> J : estado del punto
+    J --> D : debe estar ACTIVO
+  end
+  D -> J : alta(c, INSERT INTO donaciones ... SELECT ... , parámetros)
+  J -> DB : INSERT parametrizado\nsolo si el comedor está ACTIVO; estado PENDIENTE
+  DB --> J : clave generada de la donación
+  J --> D : id → d.setId(id)
+  D --> L : donación registrada en la transacción
+  opt Modalidad RECOJO
+    L -> D : s.setDonacionId(d.getId())\nSolicitudRecojoDAO.registrar(c, s)
+    D -> J : alta(c, INSERT INTO solicitudes_recojo ... , parámetros)
+    J -> DB : INSERT parametrizado\nestado inicial SOLICITADO
+    DB --> J : solicitud creada
+    J --> D : id generado
+    D --> L : solicitud registrada en la misma transacción
+  end
+  L --> J : trabajo terminado sin error
+  J -> DB : Connection.commit()
+  DB --> J : cambios confirmados
+  J --> L : transaccion(...) finalizada; cerrar conexión
+  L --> S : sin error
+  S --> C : sin error
+  C --> U : BaseServlet.ir(...) → HTTP 302\nLocation: /ComedorSolidario/donante/donaciones
+end
+
+group C · Mostrar el resultado (POST → Redirect → GET)
+  U -> F : GET /donante/donaciones
+  F -> C : verificar acceso → get()
+  C -> D : DonacionDAO.listar(usuarioId, null)
+  D -> J : consultar(SELECT ..., mapper, parámetros)
+  J -> DB : PreparedStatement.executeQuery()
+  DB --> J : ResultSet
+  J --> D : resultados mapeados
+  D --> C : List<Donacion>
+  C -> V : request.setAttribute("donaciones", lista)\nBaseServlet.vista(...) → forward a mis-donaciones.jsp
+  V --> U : HTTP 200 · HTML del listado y mensaje de éxito
+end
+
+note over C,DB
+  Si SQLException o RuntimeException ocurre dentro de la transacción, JdbcDAO ejecuta rollback.
+  Si falla la creación del recojo, tampoco queda guardada la donación.
+  Validación inválida: DonacionServlet responde 400 y vuelve a mostrar el formulario.
+  Error SQL: BaseServlet responde 500 mediante views/errors/500.jsp.
+  Los fallos del filtro terminan antes del controlador: login o HTTP 403 según el caso.
+end note
+
+legend bottom
+  Actores y clases tomados del código real. Los grupos A, B y C son fases explicativas, no clases nuevas.
+  La posterior coordinación del recojo sí usa Spring MVC: DispatcherServlet → LogisticaController → LogisticaService.
+endlegend
+@enduml

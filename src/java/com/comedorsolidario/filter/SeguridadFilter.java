@@ -32,7 +32,8 @@ public class SeguridadFilter implements Filter {
             session.setAttribute("csrf", UUID.randomUUID().toString());
         boolean admin = ruta.startsWith("/admin/");
         boolean donador = ruta.startsWith("/donante/");
-        if ((admin || donador) && session.getAttribute("usuarioId") == null) {
+        boolean comedor = ruta.startsWith("/comedor/");
+        if ((admin || donador || comedor) && session.getAttribute("usuarioId") == null) {
             if (ruta.equals("/donante/donaciones/nueva")) {
                 try {
                     int id = Integer.parseInt(r.getParameter("comedorId"));
@@ -48,10 +49,16 @@ public class SeguridadFilter implements Filter {
                 com.comedorsolidario.model.Usuario u = new com.comedorsolidario.dao.UsuarioDAO().buscar((Integer)session.getAttribute("usuarioId"));
                 if(u == null || !"ACTIVO".equals(u.getEstado())) {session.invalidate();s.sendRedirect(r.getContextPath()+"/login");return;}
                 session.setAttribute("usuarioRol",u.getRol());
+                session.setAttribute("usuarioComedorId",u.getComedorId());
+                com.comedorsolidario.model.Comedor asignado = comedor && u.getComedorId()!=null
+                        ? new com.comedorsolidario.dao.ComedorDAO().buscar(u.getComedorId()) : null;
+                if(comedor && (asignado==null || !"ACTIVO".equals(asignado.getEstado()))) {
+                    s.sendError(403);return;
+                }
             } catch(java.sql.SQLException e) {throw new ServletException("No se pudo verificar la cuenta.",e);}
         }
         String rol = (String) session.getAttribute("usuarioRol");
-        if ((admin && !"ADMIN".equals(rol)) || (donador && !"DONADOR".equals(rol))) {
+        if ((admin && !"ADMIN".equals(rol)) || (donador && !"DONADOR".equals(rol)) || (comedor && !"COMEDOR".equals(rol))) {
             s.sendError(403);
             return;
         }

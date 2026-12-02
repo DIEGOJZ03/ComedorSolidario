@@ -1,7 +1,9 @@
 # T3: confianza y logística de Comedor Solidario
 
+Actualización del 1 de diciembre de 2026: ver [ROL_COMEDOR_Y_ENTREGAS.md](ROL_COMEDOR_Y_ENTREGAS.md) para los tres roles, las constancias de recepción, incidencias, configuración y migración adicional obligatoria. Esa guía contiene la verificación actual de 113 casos y sustituye el cierre administrativo anterior.
+
 ## Alcance y arquitectura
-Se amplía el proyecto Maven WAR existente. Continúan los seis módulos originales, sus Servlets, JSP y la utilidad ConexionBD. Visitante es acceso sin sesión; las cuentas siguen teniendo solamente ADMIN o DONADOR. Los responsables de acopio y recojo son nombres, no cuentas nuevas.
+Se amplía el proyecto Maven WAR existente. Continúan los seis módulos originales, sus Servlets, JSP y la utilidad ConexionBD. Visitante es acceso sin sesión; las cuentas son ADMIN, DONADOR y COMEDOR. Una cuenta COMEDOR está vinculada a un comedor por ADMIN. Los responsables de acopio y recojo siguen siendo nombres de coordinación.
 
 Spring MVC 6.2.19 se utiliza realmente en LogisticaController, configurado por LogisticaConfig y un DispatcherServlet con rutas /admin/logistica/*, /donante/logistica/* y /acopio/*. El controlador recibe LogisticaService por constructor. Los Servlets conservados invocan el mismo servicio para registrar donaciones y gestionar cuentas. La lógica de estados está en el servicio; la persistencia transaccional está en LogisticaDAO y los DAO de cada entidad. Todas las consultas reciben parámetros. No hay SQL en JSP ni en controladores.
 
@@ -11,18 +13,18 @@ Dependencia Maven directa nueva: org.springframework:spring-webmvc:6.2.19. Sprin
 
 ## Uso de los módulos
 ### Confianza
-Registro y perfil requieren nombre, apellido, correo válido y teléfono de 7 a 15 dígitos, con prefijo + opcional. El correo conserva su restricción UNIQUE. Un donador puede tener como máximo dos aportes activos en PENDIENTE, ACEPTADA o PROGRAMADA. La cuenta se bloquea para escritura durante el conteo y alta; dos peticiones simultáneas no eluden el límite. La reactivación y la reasignación de aportes pendientes también comprueban el cupo. Los registros anteriores no se borran ni se corrigen automáticamente; si ya superan el límite deben completarse antes de registrar más.
+Registro y perfil requieren nombre, apellido, correo válido y celular peruano de nueve dígitos que comienza con 9. El correo conserva UNIQUE. El cupo es configurable por ADMIN, con valor inicial de 10 aportes activos en PENDIENTE, ACEPTADA o PROGRAMADA y hasta 5 por lote. La cuenta se bloquea durante conteo y alta; la reactivación y reasignación también comprueban el cupo. No se borran registros existentes al reducirlo.
 
 El donador consulta Historial, incluyendo aportes inactivos y sus motivos. El administrador accede desde Usuarios > Ver > Historial o desde Confianza. Dos donaciones distintas con INCUMPLIDA generan alerta; no se suspende automáticamente a nadie. La desactivación/reactivación exige motivo y registra administrador y fecha. Rechazos e incumplimientos se conservan aunque se desactive el aporte. Los registros con auditoría o logística relacionada no se pueden borrar por las claves foráneas; sigue disponible desactivar.
 
 ### Modalidades
-DIRECTA mantiene la entrega personal al comedor y el avance PENDIENTE -> ACEPTADA -> ENTREGADA por ADMIN. ACOPIO requiere un punto activo, conserva el comedor destinatario y sigue el mismo avance: dejar algo en el punto no significa recibido por el comedor. RECOJO registra la donación y su solicitud en una sola transacción. El teléfono se propone desde el perfil y puede cambiarse solo para esa solicitud.
+DIRECTA mantiene la entrega personal, pero ENTREGADA exige la constancia de una cuenta COMEDOR destinataria. ACOPIO requiere un punto activo y registra ingreso y traslado antes de esa recepción. RECOJO registra donación y solicitud en una transacción y exige RECOGIDO por ADMIN antes de la constancia COMEDOR. Ver la guía actual para recepción parcial, incidencias y cancelación por el donador.
 
 ### Puntos de acopio
 Administración permite alta, lista, detalle, edición, activar/desactivar y borrar si no hay donaciones relacionadas. Se guardan nombre, dirección, provincia, distrito, zona, referencia, horarios, responsable y teléfono. El catálogo público presenta solo puntos activos con sus características. El donador selecciona un punto al registrar el aporte. La vigencia se vuelve a comprobar al guardar.
 
 ### Solicitudes de recojo
-El donador ve solo sus solicitudes; ADMIN ve todas y filtra por estado/distrito. Aceptar actualiza la donación a ACEPTADA y mantiene SOLICITADO mientras se coordina. Programar exige fecha no pasada, horario y responsable; cambia la solicitud a PROGRAMADO y la donación a PROGRAMADA. Confirmar recogido cambia a RECOGIDO sin marcar entrega. Confirmar recibido en el comedor cambia a COMPLETADO y recién entonces ENTREGADA con fechaEntrega. Rechazar/cancelar/incumplir exige motivo antes de recoger; se puede adjuntar una recomendación de acopio activo. La solicitud y la donación conservan estados separados, actualizados atómicamente. Un donador no puede confirmar ninguna de estas acciones, ni cambiando la URL.
+El donador ve solo sus solicitudes; ADMIN ve todas y filtra por estado/distrito. Aceptar actualiza la donación a ACEPTADA y mantiene SOLICITADO. Programar exige fecha no pasada, horario y responsable; cambia a PROGRAMADO/PROGRAMADA. Confirmar recogido exige referencia en observaciones y cambia a RECOGIDO sin marcar entrega. Solo la constancia de COMEDOR cambia conjuntamente a COMPLETADO/ENTREGADA con fecha. Rechazar/cancelar/incumplir exige motivo antes de recoger. El donador no confirma recepciones, ni alterando la URL.
 
 ### Rutas
 ADMIN crea una ruta con fecha, distrito principal, ventana horaria, responsable y observaciones. Puede elegir recojos programados de esa fecha y responsable; se muestra dirección y disponibilidad. Debe confirmar manualmente la compatibilidad de horarios y autorizar explícitamente otros distritos. La posición de cada parada es un número positivo libre; para intercambiar posiciones se puede usar una posición temporal. Solo se agregan/quitan/reordenan paradas en PLANIFICADA. EN_PROCESO inicia el recorrido; COMPLETADA requiere que cada solicitud haya llegado al comedor o tenga un cierre registrado. Cancelar la ruta libera sus asignaciones, conserva el historial y no cancela por sí solo las solicitudes. No hay optimización geográfica, mapa, GPS, SMS ni verificación de DNI.

@@ -32,6 +32,7 @@ public class DonacionServlet extends BaseServlet {
         int previas = new DonacionDAO().historial(uid).size();
         r.setAttribute("totalDonacionesPrevias", previas);
         r.setAttribute("puedeDonarMultiple", previas >= 1);
+        r.setAttribute("limiteLote",com.comedorsolidario.dao.JdbcDAO.transaccion(c -> ConfiguracionDAO.limite(c,"MAX_DONACIONES_LOTE")));
         vista(r, s, "donante/realizar-donacion.jsp");
     }
 

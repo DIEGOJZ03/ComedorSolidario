@@ -65,7 +65,8 @@ public class DonacionDAO extends JdbcDAO {
         for(String k:List.of("nombre","apellido","email"))if(u.get(k)==null || u.get(k).toString().isBlank())throw new IllegalArgumentException("Completa los datos del perfil antes de donar.");
         com.comedorsolidario.util.ValidacionUtil.telefono((String)u.get("telefono"));
         int n=filas(c,"SELECT id FROM donaciones WHERE donante_id=? AND id<>? AND activo=TRUE AND estado IN ('PENDIENTE','ACEPTADA','PROGRAMADA') FOR UPDATE",usuario,excluir).size();
-        if(n>=10)throw new IllegalArgumentException("Ya tienes 10 donaciones activas. Completa tus donaciones pendientes antes de registrar otra.");
+        int limite=ConfiguracionDAO.limite(c,"MAX_DONACIONES_ACTIVAS");
+        if(n>=limite)throw new IllegalArgumentException("Ya tienes "+limite+" donaciones activas. Completa tus donaciones pendientes antes de registrar otra.");
     }
     public List<Donacion> historial(int usuario) throws SQLException {return consultar(SELECT+" WHERE d.donante_id=? ORDER BY d.id DESC",this::map,usuario);}
     public void actualizar(Donacion d) throws SQLException {
@@ -87,7 +88,7 @@ public class DonacionDAO extends JdbcDAO {
     public boolean avanzar(int id, String estadoActual) throws SQLException {
         String siguiente;
         if ("PENDIENTE".equals(estadoActual)) siguiente = "ACEPTADA";
-        else if ("ACEPTADA".equals(estadoActual)) siguiente = "ENTREGADA";
+        else if ("ACEPTADA".equals(estadoActual)) throw new IllegalArgumentException("La recepción final solo puede confirmarla la cuenta del comedor con su constancia.");
         else throw new IllegalArgumentException("Esta donación no admite otro cambio de estado.");
         // Actualización condicional: dos administradores no pueden avanzar el mismo paso dos veces.
         return ejecutar(

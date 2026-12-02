@@ -1,0 +1,311 @@
+@startuml
+skinparam dpi 180
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam classFontSize 11
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EAF1FC
+skinparam classBorderColor #234977
+skinparam classFontColor #122846
+skinparam ArrowColor #244674
+skinparam ArrowFontSize 10
+skinparam nodesep 55
+skinparam ranksep 70
+hide circle
+hide empty members
+title Comedor Solidario — Clases de diseño T3 con operaciones de negocio
+caption Operaciones dentro de cada entidad; implementadas mediante controladores, servicios y DAO.
+class Usuario <<diseño de dominio>> {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - apellido : String
+  {field} - email : String
+  {field} - passwordHash : String
+  {field} - telefono : String
+  {field} - rol : String
+  {field} - comedorId : Integer
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + registrar(...) : void
+  {method} + listar() : List<Usuario>
+  {method} + buscar(...) : Usuario
+  {method} + actualizarPerfil(...) : void
+  {method} + crearCuentaComedor(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class Comedor <<diseño de dominio>> {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - direccion : String
+  {field} - zona : String
+  {field} - distrito : String
+  {field} - provincia : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<Comedor>
+  {method} + verDetalle(...) : Comedor
+  {method} + actualizar(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+  {method} + aceptarDonacion(...) : void
+  {method} + rechazarDonacion(...) : void
+  {method} + confirmarRecepcion(...) : void
+  {method} + reportarIncidencia(...) : void
+}
+class Necesidad <<diseño de dominio>> {
+  {field} - productoId : Integer
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - cantidadNecesaria : BigDecimal
+  {field} - unidad : String
+  {field} - prioridad : String
+  {field} - estado : String
+  {field} - comedorNombre : String
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<Necesidad>
+  {method} + verDetalle(...) : Necesidad
+  {method} + actualizar(...) : void
+  {method} + gestionarNecesidadPropia(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class Producto <<diseño de dominio>> {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - unidad : String
+  {field} - estado : String
+  {method} + registrar(...) : void
+  {method} + listar() : List<Producto>
+  {method} + listarActivos() : List<Producto>
+  {method} + verDetalle(...) : Producto
+  {method} + actualizar(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class Donacion <<diseño de dominio>> {
+  {field} - modalidad : String
+  {field} - puntoAcopioId : Integer
+  {field} - puntoAcopioNombre : String
+  {field} - motivo : String
+  {field} - estadoRecojo : String
+  {field} - activo : boolean
+  {field} - id : int
+  {field} - donanteId : int
+  {field} - comedorId : int
+  {field} - tipo : String
+  {field} - cantidad : BigDecimal
+  {field} - unidad : String
+  {field} - descripcion : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {field} - fechaEntrega : LocalDateTime
+  {field} - comedorNombre : String
+  {field} - donanteNombre : String
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<Donacion>
+  {method} + verDetalle(...) : Donacion
+  {method} + actualizarPendiente(...) : void
+  {method} + aceptar(...) : void
+  {method} + rechazar(...) : void
+  {method} + cancelar(...) : void
+  {method} + confirmarRecepcion(...) : void
+  {method} + consultarHistorial(...) : List<Donacion>
+  {method} + consultarTrazabilidad(...) : List<Map<String, Object>>
+  {method} + cambiarVigencia(...) : void
+}
+class Campania <<diseño de dominio>> {
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - fechaInicio : LocalDate
+  {field} - fechaFin : LocalDate
+  {field} - estado : String
+  {method} + registrar(...) : void
+  {method} + listar() : List<Campania>
+  {method} + verDetalle(...) : Campania
+  {method} + actualizar(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class ResumenProducto <<diseño de dominio>> {
+  {field} {static} - LITROS_POR_ENVASE : BigDecimal
+  {field} - nombre : String
+  {field} - unidad : String
+  {field} - cantidadTotal : BigDecimal
+  {field} - necesidades : List<Necesidad>
+  {method} + getCantidadTotal() : BigDecimal
+  {method} + getNecesidades() : List<Necesidad>
+  {method} + getEnvases20Litros() : BigDecimal
+  {method} + getLitrosRestantes() : BigDecimal
+}
+class EntregaDAO <<recepción y trazabilidad>> {
+  {method} + donaciones(...) : List<Map<String, Object>>
+  {method} + decidir(...) : void
+  {method} + recepcion(...) : void
+  {method} + cancelar(...) : void
+  {method} + acopio(...) : void
+  {method} + incidencia(...) : void
+  {method} + resolver(...) : void
+  {method} + eventos(...) : List<Map<String, Object>>
+  {method} + incidencias(...) : List<Map<String, Object>>
+}
+class PuntoAcopio <<diseño de dominio>> {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarios : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<PuntoAcopio>
+  {method} + verDetalle(...) : PuntoAcopio
+  {method} + actualizar(...) : void
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+  {method} + registrarIngreso(...) : void
+  {method} + registrarSalida(...) : void
+}
+class SolicitudRecojo <<diseño de dominio>> {
+  {field} - id : int
+  {field} - donacionId : int
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarioPreferido : String
+  {field} - telefono : String
+  {field} - horarioProgramado : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {field} - donador : String
+  {field} - email : String
+  {field} - descripcion : String
+  {field} - comedor : String
+  {field} - fechaPreferida : LocalDate
+  {field} - fechaProgramada : LocalDate
+  {method} + solicitar(...) : void
+  {method} + listar(...) : List<SolicitudRecojo>
+  {method} + aceptar(...) : void
+  {method} + programar(...) : void
+  {method} + marcarRecogido(...) : void
+  {method} + completarPorRecepcion(...) : void
+  {method} + rechazar(...) : void
+  {method} + cancelar(...) : void
+  {method} + registrarIncumplimiento(...) : void
+}
+class RutaRecojo <<diseño de dominio>> {
+  {field} - id : int
+  {field} - fecha : LocalDate
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {method} + planificar(...) : int
+  {method} + listar() : List<RutaRecojo>
+  {method} + agregarParada(...) : void
+  {method} + quitarParada(...) : void
+  {method} + reordenarParada(...) : void
+  {method} + iniciar(...) : void
+  {method} + completar(...) : void
+  {method} + cancelar(...) : void
+}
+class DetalleRutaRecojo <<diseño de dominio>> {
+  {field} - rutaId : int
+  {field} - solicitudId : int
+  {field} - orden : int
+  {field} - direccion : String
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - estado : String
+  {field} - donador : String
+  {method} + listarParadas(...) : List<DetalleRutaRecojo>
+  {method} + asignarParada(...) : void
+  {method} + cambiarOrden(...) : void
+  {method} + quitarParada(...) : void
+}
+class ResumenProductosService <<servicio>> {
+  {method} + resumir(...) : List<ResumenProducto>
+  {method} + buscar(...) : ResumenProducto
+}
+class LogisticaService <<servicio>> {
+  {method} + registrar(...) : void
+  {method} + registrarMultiples(...) : void
+  {method} + recojo(...) : void
+  {method} + crearRuta(...) : int
+  {method} + parada(...) : void
+  {method} + estadoRuta(...) : void
+  {method} + guardarDonador(...) : void
+  {method} + cuenta(...) : void
+}
+class ConfiguracionDAO <<configuración ADMIN>> {
+  {method} + listar() : List<Map<String, Object>>
+  {method} + guardar(...) : void
+  {method} {static} + limite(...) : int
+}
+Usuario "0..*" -[norank]- "0..1" Comedor : comedorId / cuenta asignada
+Usuario "1" -[norank]- "0..*" Donacion : donanteId / realiza
+Comedor "1" -[norank]- "0..*" Donacion : comedorId / recibe aportes
+Comedor "1" -[norank]- "0..*" Necesidad : comedorId / publica
+Comedor "1" -[norank]- "0..*" Campania : comedorId / organiza
+Producto "0..1" -[norank]- "0..*" Necesidad : productoId / referencia opcional
+ResumenProducto "0..*" o-[norank]- "0..*" Necesidad : necesidades / lista compartida
+PuntoAcopio "0..1" -[norank]- "0..*" Donacion : puntoAcopioId / entrega en acopio
+Donacion "1" -[norank]- "0..1" SolicitudRecojo : donacionId / si es RECOJO
+RutaRecojo "1" -[norank]- "0..*" DetalleRutaRecojo : rutaId / paradas
+SolicitudRecojo "1" -[norank]- "0..*" DetalleRutaRecojo : solicitudId / asignaciones históricas
+ResumenProductosService -[dashed,norank]-> ResumenProducto : calcula
+ResumenProductosService -[dashed,norank]-> Necesidad : agrupa
+LogisticaService -[dashed,norank]-> Donacion : registra y coordina
+LogisticaService -[dashed,norank]-> SolicitudRecojo : programa / recoge
+LogisticaService -[dashed,norank]-> RutaRecojo : gestiona rutas
+EntregaDAO -[dashed,norank]-> Donacion : evaluación / recepción / cancelación
+EntregaDAO -[dashed,norank]-> Usuario : verifica rol y comedor destinatario
+Usuario -[hidden]right-> Comedor
+Comedor -[hidden]right-> Necesidad
+Necesidad -[hidden]right-> Producto
+Donacion -[hidden]right-> Campania
+Campania -[hidden]right-> ResumenProducto
+ResumenProducto -[hidden]right-> EntregaDAO
+PuntoAcopio -[hidden]right-> SolicitudRecojo
+SolicitudRecojo -[hidden]right-> RutaRecojo
+RutaRecojo -[hidden]right-> DetalleRutaRecojo
+ResumenProductosService -[hidden]right-> LogisticaService
+LogisticaService -[hidden]right-> ConfiguracionDAO
+Usuario -[hidden]down-> Donacion
+Donacion -[hidden]down-> PuntoAcopio
+PuntoAcopio -[hidden]down-> ResumenProductosService
+legend bottom
+  CAMBIOS DEL COMEDOR Y LAS ENTREGAS
+  Usuario.rol: ADMIN / DONADOR / COMEDOR. Usuario.comedorId se asigna al crear la cuenta COMEDOR y se conserva.
+  Solo el COMEDOR destinatario activo confirma la recepción, con cantidad, constancia y observaciones.
+  El ADMIN coordina; RECOGIDO no equivale a ENTREGADA. Una recepción PARCIAL abre incidencia.
+  ACOPIO exige ingreso y traslado registrados. El DONADOR solo cancela antes de programación o custodia.
+  Recepciones e incidencias son tablas consultadas como mapas: no existen beans independientes para ellas.
+  VALORES PERMITIDOS (String en Java; no se inventaron clases enum)
+  Donacion.estado: PENDIENTE / ACEPTADA / PROGRAMADA / ENTREGADA / RECHAZADA / CANCELADA / INCUMPLIDA.
+  modalidad: DIRECTA / ACOPIO / RECOJO. Recepción: TOTAL / PARCIAL. Incidencia: ABIERTA / RESUELTA.
+  CRUD general: ADMIN. COMEDOR: solo sus necesidades y aportes. La recepción final nunca corresponde al DONADOR.
+  (...) abrevia parámetros. La correspondencia exacta de cada operación con el código está en correspondencia-metodos.md.
+  MODELO DE DISEÑO: las operaciones de las entidades son responsabilidades delegadas; no métodos actuales de los beans Java.
+endlegend
+@enduml

@@ -20,7 +20,7 @@
     const btnSubmit = document.getElementById('btnSubmitDonacion');
     if (!contenedor || !btnAgregar) return;
 
-    const MAX_DONACIONES = 5;
+    const MAX_DONACIONES = Math.min(5, Math.max(1, Number(contenedor.dataset.limite) || 1));
 
     function actualizarNumeracion() {
         const items = contenedor.querySelectorAll('[data-donacion-item]');

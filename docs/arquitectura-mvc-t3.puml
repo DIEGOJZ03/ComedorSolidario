@@ -1,0 +1,74 @@
+@startuml arquitectura-mvc-t3
+title Comedor Solidario · Arquitectura MVC implementada
+top to bottom direction
+skinparam dpi 180
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam titleFontSize 24
+skinparam shadowing false
+skinparam componentStyle rectangle
+skinparam roundcorner 10
+skinparam ArrowColor #35546B
+skinparam packageStyle rectangle
+skinparam nodesep 30
+skinparam ranksep 34
+skinparam wrapWidth 300
+
+actor "Usuario en navegador\nADMIN / DONADOR" as navegador
+artifact "pom.xml · Maven\nJava release 21 · packaging WAR\nspring-webmvc 6.2.19\nServlet API 6.0.0 (provided)\nJSTL · mysql-connector-j 8.4.0" as maven #F0F2F5
+
+node "Apache Tomcat 10.1 · contexto /ComedorSolidario\nDespliegue: target/ComedorSolidario.war" as tomcat {
+  component "SeguridadFilter.java\nsesión · rol · cuenta activa · CSRF\nRegistrado en web/WEB-INF/web.xml" as filtro #EDF2F7
+
+  package "CONTROLADORES · dos mecanismos que conviven" {
+    component "Servlets Jakarta / @WebServlet\n\nDonacionServlet.java\nAdminDonacionServlet.java\nAdminDashboardServlet.java\nDonadorDashboardServlet.java\n\nBaseServlet.java extends HttpServlet" as servlets #E7F0FF
+    component "Spring MVC · configurado en web.xml\n\nDispatcherServlet → LogisticaController.java\n@Controller · @GetMapping / @PostMapping\nLogisticaConfig.java · @EnableWebMvc\n@ComponentScan · InternalResourceViewResolver\n\n/admin/logistica/* · /donante/logistica/*\n/acopio/*" as spring #E6F4EA
+  }
+
+  package "VISTA · JSP renderizadas en Tomcat" {
+    component "Paneles: web/views/admin/dashboard.jsp\ny web/views/donante/dashboard.jsp\n\nDonación: web/views/donante/\nrealizar-donacion.jsp · mis-donaciones.jsp\n\nLogística: web/views/logistica/\npuntos.jsp · recojos.jsp · rutas.jsp\nhistorial.jsp · alertas.jsp · error.jsp" as vistas #E3F4F4
+  }
+
+  package "MODELO · entidades y lógica de negocio" {
+    component "LogisticaService.java\n@Service para Spring MVC\nregistrar(d, s) · siguienteRecojo(...)\nreglas de fecha y transición de estados\n\nResumenProductosService.java\nagrupación y totales de productos" as servicios #FFF3D7
+    component "JavaBeans · com.comedorsolidario.model\n\nUsuario · Comedor · Donacion · Necesidad\nProducto · Campania · PuntoAcopio\nSolicitudRecojo · RutaRecojo\nDetalleRutaRecojo · ResumenProducto\n\nValidacionUtil.java: datos de entrada" as modelo #FFF3D7
+  }
+
+  package "PERSISTENCIA · DAO y JDBC" {
+    component "LogisticaDAO.java\nregistro compuesto en una transacción\n\nDonacionDAO.java · SolicitudRecojoDAO.java\nPuntoAcopioDAO.java · RutaRecojoDAO.java\nDetalleRutaRecojoDAO.java\nComedorDAO.java · UsuarioDAO.java\nNecesidadDAO.java · ProductoDAO.java\nCampaniaDAO.java" as daos #F0EAF8
+    component "JdbcDAO.java\ntransaccion(...) · alta(...) · consultar(...)\n\nConexionBD.java\ngetConnection() → DriverManager\n\nJDBC: Connection / PreparedStatement\nparámetros ? / ResultSet / commit / rollback\nMySQL Connector/J 8.4.0" as jdbc #F0EAF8
+  }
+}
+
+database "MySQL · comedor_solidario\n\nRegistro: donaciones\nRECOJO: también solicitudes_recojo\nConsulta: usuarios, comedores y puntos_acopio" as mysql #FFF3D7
+
+navegador -down-> filtro : HTTP GET / POST\nEjemplo: /donante/donaciones/nueva
+filtro -down-> servlets : rutas @WebServlet\nPOST de registro
+filtro -down-> spring : rutas de logística
+servlets -down-> servicios : DonacionServlet:\nnew LogisticaService().registrar(d, s)
+spring -down-> servicios : LogisticaService\ninyectado por constructor
+servicios -down-> daos : LogisticaService delega en LogisticaDAO
+servlets -down-> daos : también consultas / CRUD directos
+spring -down-> daos : también consultas y CRUD de acopio
+servicios -[#74818D,dotted]-> modelo : utiliza entidades
+daos -down-> jdbc : SQL parametrizado\ny transacciones
+jdbc -down-> mysql : ejecutar SQL con PreparedStatement
+mysql -[#2A7C64,dashed]up-> jdbc : resultados / confirmación de escritura
+servlets -[#2A7C64,dashed]-> vistas : BaseServlet.vista(): forward\natributos del request
+spring -[#2A7C64,dashed]-> vistas : Model + nombre de vista\nDispatcherServlet / ViewResolver
+vistas -[#2A7C64,dashed]up-> navegador : HTML de respuesta
+servlets -[#2A7C64,dashed]up-> navegador : registro correcto: HTTP 302\nGET /donante/donaciones → listado JSP
+maven -[#74818D,dotted]-> tomcat : compila y empaqueta el WAR\nNetBeans despliega en Tomcat
+
+legend bottom
+  Azul: Servlets existentes · Verde: Spring MVC · Turquesa: JSP
+  Amarillo: modelo y reglas · Violeta: persistencia
+  Flecha continua: llamada / petición. Discontinua verde: respuesta.
+  Dependencia punteada gris: construcción o uso de entidades.
+  Registro: DonacionServlet crea el servicio directamente; no pasa por DispatcherServlet.
+  LogisticaDAO coordina la transacción; DonacionDAO comprueba perfil y cupo con bloqueo de fila.
+  La lógica real se distribuye entre controlador, servicio y DAO; no toda pasa por Spring.
+  Selección de clases relevante para MVC y registro; no sustituye el diagrama de clases completo.
+  Detalle temporal del ejemplo: secuencia-registro-donacion-t3.puml.
+endlegend
+@enduml

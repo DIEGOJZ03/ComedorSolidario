@@ -4,7 +4,7 @@
 <%@ include file="/views/common/header.jspf" %>
 <div class="page-heading">
 <h1>Solicitudes de recojo</h1></div>
-<p>Solicitado no significa confirmado. Solo el administrador verifica el recojo y la recepción en el comedor.</p>
+<p>Solicitado no significa confirmado. El administrador verifica el recojo físico. El comedor confirma la recepción final desde su propia cuenta.</p>
 <form method="get" class="panel row g-3">
 <div class="col-md-6"><label class="form-label" for="distrito">Filtrar distrito</label><input class="form-control" id="distrito" name="distrito" type="text" maxlength="100"  value='<c:out value="${param.distrito}"/>'></div>
 <div class="col-md-6"><label for="estado" class="form-label">Estado</label><select class="form-select" name="estado" id="estado"><option value="">Todos</option><c:forTokens var="e" items="SOLICITADO,PROGRAMADO,RECOGIDO,COMPLETADO,RECHAZADO,CANCELADO,INCUMPLIDO" delims=","><option ${param.estado == e ? 'selected' : ''}>${e}</option></c:forTokens></select></div>
@@ -31,7 +31,7 @@
 <div class="d-flex flex-wrap gap-2">
 <c:if test="${s.estado == 'SOLICITADO'}"><button class="btn btn-outline-primary" name="accion" value="aceptar">Aceptar solicitud</button><button class="btn btn-primary" name="accion" value="programar">Programar recojo</button></c:if>
 <c:if test="${s.estado == 'PROGRAMADO'}"><button class="btn btn-primary" name="accion" value="recoger">Confirmar recogido físicamente</button></c:if>
-<c:if test="${s.estado == 'RECOGIDO'}"><button class="btn btn-success" name="accion" value="completar">Confirmar recibido en el comedor</button></c:if>
+<c:if test="${s.estado == 'RECOGIDO'}"><span>En espera de la recepción confirmada por el comedor.</span></c:if>
 <c:if test="${s.estado != 'RECOGIDO'}"><button class="btn btn-outline-danger" name="accion" value="rechazar">Rechazar</button><button class="btn btn-outline-secondary" name="accion" value="cancelar">Cancelar</button><button class="btn btn-outline-danger" name="accion" value="incumplir">Registrar incumplimiento</button></c:if></div></form></c:if></section></c:forEach>
 <c:if test="${empty recojos}">
 <p>No hay solicitudes con estos filtros.</p></c:if><%@ include file="/views/common/footer.jspf" %>

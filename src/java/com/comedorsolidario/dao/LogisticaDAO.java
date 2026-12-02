@@ -16,6 +16,7 @@ public class LogisticaDAO {
     public void registrarMultiples(List<Donacion> donaciones, SolicitudRecojo s) throws SQLException {
         transaccion(c->{
             if (donaciones == null || donaciones.isEmpty()) throw new IllegalArgumentException("Registra al menos una donación.");
+            if(donaciones.size()>ConfiguracionDAO.limite(c,"MAX_DONACIONES_LOTE"))throw new IllegalArgumentException("El lote supera el límite configurado por el administrador.");
             DonacionDAO dao = new DonacionDAO();
             SolicitudRecojoDAO recojoDao = new SolicitudRecojoDAO();
             for (Donacion d : donaciones) {
@@ -33,7 +34,10 @@ public class LogisticaDAO {
         alta(c,"INSERT INTO historial_donacion(donacion_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",donacion,admin,estado,motivo);
     }
     public void recojo(int id,String accion,LocalDate fecha,String horario,String responsable,String nota,int admin) throws SQLException {
+        if("completar".equals(accion))throw new IllegalArgumentException("El comedor debe confirmar la recepción con cantidad y constancia desde su propia cuenta.");
+        if("recoger".equals(accion) && (nota==null || nota.isBlank()))throw new IllegalArgumentException("Indica el responsable y cargo o referencia del recojo físico en observaciones.");
         transaccion(c->{
+            EntregaDAO.administrador(c,admin);
             var s=fila(c,"SELECT * FROM solicitudes_recojo WHERE id=? FOR UPDATE",id);
             int did=((Number)s.get("donacion_id")).intValue();
             var d=fila(c,"SELECT * FROM donaciones WHERE id=? FOR UPDATE",did);
@@ -55,9 +59,11 @@ public class LogisticaDAO {
         if(motivo.isBlank())throw new IllegalArgumentException("Indica un motivo.");
         com.comedorsolidario.util.ValidacionUtil.opcion(estado,"RECHAZADA","CANCELADA","INCUMPLIDA");
         transaccion(c->{
+            EntregaDAO.administrador(c,admin);
             var d=fila(c,"SELECT * FROM donaciones WHERE id=? FOR UPDATE",id);
             if("RECOJO".equals(d.get("modalidad")))throw new IllegalArgumentException("Gestiona este aporte desde Solicitudes de Recojo.");
             if(!List.of("PENDIENTE","ACEPTADA","PROGRAMADA").contains(d.get("estado")))throw new IllegalArgumentException("El aporte ya está finalizado.");
+            if(!filas(c,"SELECT id FROM historial_donacion WHERE donacion_id=? AND estado IN ('EN_ACOPIO','EN_TRASLADO')",id).isEmpty())throw new IllegalArgumentException("La donación está bajo custodia: registra y resuelve una incidencia conservando la recepción del comedor.");
             cambio(c,"UPDATE donaciones SET estado=?,motivo=? WHERE id=?",estado,motivo,id);
             auditar(c,id,admin,estado,motivo);return null;
         });
@@ -72,15 +78,25 @@ public class LogisticaDAO {
     public void cuenta(int usuario,String estado,String motivo,int admin) throws SQLException {
         if(motivo.isBlank())throw new IllegalArgumentException("Justifica la desactivación o reactivación de la cuenta.");
         transaccion(c->{
-            if(cambio(c,"UPDATE usuarios SET estado=? WHERE id=? AND rol='DONADOR'",estado,usuario)!=1)throw new IllegalArgumentException("Cuenta no disponible o protegida.");
+            EntregaDAO.administrador(c,admin);
+            if(cambio(c,"UPDATE usuarios SET estado=? WHERE id=? AND rol IN ('DONADOR','COMEDOR')",estado,usuario)!=1)throw new IllegalArgumentException("Cuenta no disponible o protegida.");
             alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",usuario,admin,estado,motivo);return null;
         });
     }
     public void guardarDonador(Usuario u,String motivo,int admin) throws SQLException {
-        if(u.getId()==0) {new UsuarioDAO().guardarAdministrado(u);return;}
         transaccion(c->{
-            var anterior=fila(c,"SELECT estado,rol FROM usuarios WHERE id=? FOR UPDATE",u.getId());
-            if(!"DONADOR".equals(anterior.get("rol")))throw new IllegalArgumentException("Las cuentas ADMIN están protegidas.");
+            EntregaDAO.administrador(c,admin);
+            com.comedorsolidario.util.ValidacionUtil.opcion(u.getRol(),"DONADOR","COMEDOR");
+            if("COMEDOR".equals(u.getRol()))fila(c,"SELECT id FROM comedores WHERE id=? AND estado='ACTIVO' FOR UPDATE",u.getComedorId());
+            else u.setComedorId(null);
+            if(u.getId()==0) {
+                u.setId(alta(c,"INSERT INTO usuarios(nombre,apellido,email,password_hash,telefono,rol,estado,comedor_id) VALUES(?,?,?,?,?,?,?,?)",u.getNombre(),u.getApellido(),u.getEmail(),u.getPasswordHash(),u.getTelefono(),u.getRol(),u.getEstado(),u.getComedorId()));
+                alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",u.getId(),admin,u.getEstado(),"Cuenta "+u.getRol()+" creada por el administrador");return null;
+            }
+            var anterior=fila(c,"SELECT estado,rol,comedor_id FROM usuarios WHERE id=? FOR UPDATE",u.getId());
+            if("ADMIN".equals(anterior.get("rol")))throw new IllegalArgumentException("Las cuentas ADMIN están protegidas.");
+            if(!u.getRol().equals(anterior.get("rol")))throw new IllegalArgumentException("El rol se conserva para proteger el historial. Crea otra cuenta para otro rol.");
+            if(!Objects.equals(u.getComedorId(),anterior.get("comedor_id")))throw new IllegalArgumentException("La cuenta conserva su comedor por trazabilidad. Desactívala y crea otra para un comedor distinto.");
             if(!u.getEstado().equals(anterior.get("estado"))) {
                 if(motivo.isBlank())throw new IllegalArgumentException("Justifica el cambio de estado de la cuenta.");
                 alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",u.getId(),admin,u.getEstado(),motivo);

@@ -48,7 +48,7 @@ public class LogisticaController {
   if(recomendado!=null&&!recomendado.isBlank()) {PuntoAcopio p=new PuntoAcopioDAO().buscar(id(recomendado));if(!"ACTIVO".equals(p.getEstado()))throw new IllegalArgumentException("El punto recomendado está inactivo.");nota+=" Punto recomendado: "+p.getNombre()+", "+p.getDireccion()+". Horario: "+p.getHorarios();}
   if(nota.length()>1000)throw new IllegalArgumentException("Acorta las observaciones para incluir la recomendación.");
   service.recojo(id(r.getParameter("id")),accion,accion.equals("programar")?fecha(r.getParameter("fecha")):null,texto(r,"horario",200,false),texto(r,"responsable",120,false),nota,usuario(r));
-  return ok(r,"/admin/logistica/recojos","Solicitud actualizada. Solo COMPLETADO confirma la recepción en el comedor.");
+  return ok(r,"/admin/logistica/recojos","Solicitud actualizada. El comedor confirma la recepción desde su cuenta con cantidad y constancia.");
  }
  @GetMapping("/rutas") public String rutas(HttpServletRequest r,Model m) throws SQLException {
   exigirAdmin(r);m.addAttribute("rutas",new RutaRecojoDAO().listar());

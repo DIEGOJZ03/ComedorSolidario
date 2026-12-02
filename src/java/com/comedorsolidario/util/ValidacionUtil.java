@@ -55,6 +55,14 @@ public final class ValidacionUtil {
         return valor;
     }
 
+    /** Solo para altas de cuentas; la contraseña de inicio de sesión no se repite. */
+    public static String passwordConfirmada(HttpServletRequest r) {
+        String valor = password(r);
+        if (!valor.equals(r.getParameter("confirmacion")))
+            throw new IllegalArgumentException("Las contraseñas no coinciden. Vuelve a escribirlas.");
+        return valor;
+    }
+
     public static BigDecimal cantidad(String valor) {
         return cantidad(valor, "unidades");
     }

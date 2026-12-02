@@ -1,0 +1,942 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F8F4
+skinparam classBorderColor #24634D
+skinparam ArrowColor #6B7881
+skinparam ArrowFontSize 9
+skinparam nodesep 35
+skinparam ranksep 55
+hide empty members
+title Comedor Solidario — Clases completas de la implementación actual
+package "com.comedorsolidario.config" as config #F1F8F4 {
+class "LogisticaConfig" as config_LogisticaConfig <<Spring Configuration>> {
+  {method} + LogisticaConfig()
+  {method} + vistas() : InternalResourceViewResolver
+}
+}
+package "com.comedorsolidario.controller" as controller #EAF2FD {
+class "AdminCampaniaServlet" as controller_AdminCampaniaServlet <<Servlet>> {
+  {method} + AdminCampaniaServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminComedorServlet" as controller_AdminComedorServlet <<Servlet>> {
+  {method} + AdminComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - cargarOpciones(r : HttpServletRequest, c : Comedor) : void
+}
+class "AdminDashboardServlet" as controller_AdminDashboardServlet <<Servlet>> {
+  {method} + AdminDashboardServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminDonacionServlet" as controller_AdminDonacionServlet <<Servlet>> {
+  {method} + AdminDonacionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminProductoServlet" as controller_AdminProductoServlet <<Servlet>> {
+  {method} + AdminProductoServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "AdminUsuarioServlet" as controller_AdminUsuarioServlet <<Servlet>> {
+  {method} + AdminUsuarioServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+abstract class "BaseServlet" as controller_BaseServlet <<Servlet>> {
+  {method} + BaseServlet()
+  {method} # doGet(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # doPost(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - ejecutar(r : HttpServletRequest, s : HttpServletResponse, post : boolean) : void
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # vista(r : HttpServletRequest, s : HttpServletResponse, ruta : String) : void
+  {method} # ir(r : HttpServletRequest, s : HttpServletResponse, ruta : String, mensaje : String) : void
+  {method} # usuarioId(r : HttpServletRequest) : int
+}
+class "ComedorServlet" as controller_ComedorServlet <<Servlet>> {
+  {method} + ComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "ConfiguracionServlet" as controller_ConfiguracionServlet <<Servlet>> {
+  {method} + ConfiguracionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "DonacionServlet" as controller_DonacionServlet <<Servlet>> {
+  {method} + DonacionServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "DonadorDashboardServlet" as controller_DonadorDashboardServlet <<Servlet>> {
+  {method} + DonadorDashboardServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "EntregaServlet" as controller_EntregaServlet <<Servlet>> {
+  {method} + EntregaServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "FotoComedorServlet" as controller_FotoComedorServlet <<Servlet>> {
+  {method} + FotoComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "InicioServlet" as controller_InicioServlet <<Servlet>> {
+  {method} + InicioServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "LoginServlet" as controller_LoginServlet <<Servlet>> {
+  {method} + LoginServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - destino(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "LogoutServlet" as controller_LogoutServlet <<Servlet>> {
+  {method} + LogoutServlet()
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "NecesidadServlet" as controller_NecesidadServlet <<Servlet>> {
+  {method} + NecesidadServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} - formulario(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "PerfilServlet" as controller_PerfilServlet <<Servlet>> {
+  {method} + PerfilServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "PortalComedorServlet" as controller_PortalComedorServlet <<Servlet>> {
+  {method} + PortalComedorServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+class "RegistroServlet" as controller_RegistroServlet <<Servlet>> {
+  {method} + RegistroServlet()
+  {method} # get(r : HttpServletRequest, s : HttpServletResponse) : void
+  {method} # post(r : HttpServletRequest, s : HttpServletResponse) : void
+}
+}
+package "com.comedorsolidario.controller.logistica" as controller_logistica #EAF2FD {
+class "LogisticaController" as controller_logistica_LogisticaController <<Spring MVC>> {
+  {field} - service : LogisticaService
+  {method} + LogisticaController(service : LogisticaService)
+  {method} - admin(r : HttpServletRequest) : boolean
+  {method} - exigirAdmin(r : HttpServletRequest) : void
+  {method} - usuario(r : HttpServletRequest) : int
+  {method} - ok(r : HttpServletRequest, path : String, mensaje : String) : String
+  {method} + puntos(r : HttpServletRequest, m : Model) : String
+  {method} + guardarPunto(r : HttpServletRequest) : String
+  {method} + recojos(r : HttpServletRequest, m : Model) : String
+  {method} + coordinar(r : HttpServletRequest) : String
+  {method} + rutas(r : HttpServletRequest, m : Model) : String
+  {method} + ruta(r : HttpServletRequest) : String
+  {method} + historial(r : HttpServletRequest, m : Model) : String
+  {method} + cuenta(r : HttpServletRequest) : String
+  {method} + cerrar(r : HttpServletRequest) : String
+  {method} + alertas(r : HttpServletRequest, m : Model) : String
+  {method} + validacion(e : IllegalArgumentException, s : HttpServletResponse, m : Model) : String
+  {method} + persistencia(e : SQLException, r : HttpServletRequest, s : HttpServletResponse, m : Model) : String
+}
+}
+package "com.comedorsolidario.dao" as dao #FFF3DE {
+class "CampaniaDAO" as dao_CampaniaDAO <<DAO>> {
+  {method} + CampaniaDAO()
+  {method} + eliminar(id : int) : void
+  {method} + listar() : List<Campania>
+  {method} + buscar(id : int) : Campania
+  {method} + guardar(o : Campania) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + listarPublicas(comedorId : int) : List<Campania>
+  {method} - map(rs : ResultSet) : Campania
+}
+class "ComedorDAO" as dao_ComedorDAO <<DAO>> {
+  {method} + ComedorDAO()
+  {method} + listarResponsables() : List<String>
+  {method} + eliminar(id : int) : void
+  {method} + listar(soloActivos : boolean, zona : String, distrito : String, provincia : String) : List<Comedor>
+  {method} + buscar(id : int) : Comedor
+  {method} + guardar(c : Comedor) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + total(activos : boolean) : long
+  {method} - map(rs : ResultSet) : Comedor
+}
+class "ConfiguracionDAO" as dao_ConfiguracionDAO <<DAO>> {
+  {method} + ConfiguracionDAO()
+  {method} {static} + limite(c : Connection, clave : String) : int
+  {method} + listar() : List<Map<String, Object>>
+  {method} + guardar(activas : int, lote : int, actor : int) : void
+}
+class "DetalleRutaRecojoDAO" as dao_DetalleRutaRecojoDAO <<DAO>> {
+  {method} + DetalleRutaRecojoDAO()
+  {method} + listar(ruta : int) : List<DetalleRutaRecojo>
+}
+class "DonacionDAO" as dao_DonacionDAO <<DAO>> {
+  {field} {static} - SELECT : String
+  {method} + DonacionDAO()
+  {method} + eliminar(id : int) : void
+  {method} + listar(donanteId : Integer, estado : String) : List<Donacion>
+  {method} + listarAdministracion(estado : String) : List<Donacion>
+  {method} + cambiarVigencia(id : int, activo : boolean) : void
+  {method} + buscar(id : int) : Donacion
+  {method} + registrar(d : Donacion) : void
+  {method} + registrar(c : Connection, d : Donacion) : void
+  {method} {static} + comprobarCupo(c : Connection, usuario : int, excluir : int) : void
+  {method} + historial(usuario : int) : List<Donacion>
+  {method} + actualizar(d : Donacion) : void
+  {method} + darBaja(id : int) : void
+  {method} + avanzar(id : int, estadoActual : String) : boolean
+  {method} + resumen(donanteId : Integer) : Map<String, Long>
+  {method} - map(rs : ResultSet) : Donacion
+}
+class "EntregaDAO" as dao_EntregaDAO <<DAO>> {
+  {method} + EntregaDAO()
+  {method} + aceptarAdministrador(donacion : int, usuario : int) : void
+  {method} {static} + actor(c : Connection, usuario : int) : Map<String, Object>
+  {method} {static} + administrador(c : Connection, usuario : int) : void
+  {method} {static} + comedor(c : Connection, usuario : int, comedor : int) : void
+  {method} {static} + evento(c : Connection, donacion : int, actor : int, estado : String, motivo : String) : void
+  {method} + donaciones(usuario : int) : List<Map<String, Object>>
+  {method} + eventos(usuario : int) : List<Map<String, Object>>
+  {method} + incidencias(usuario : int) : List<Map<String, Object>>
+  {method} + decidir(donacion : int, usuario : int, aceptar : boolean, motivo : String) : void
+  {method} + recepcion(donacion : int, usuario : int, recibida : BigDecimal, constancia : String, observaciones : String) : void
+  {method} + cancelar(donacion : int, usuario : int, motivo : String) : void
+  {method} + acopio(donacion : int, usuario : int, salida : boolean, motivo : String) : void
+  {method} + incidencia(donacion : int, usuario : int, detalle : String) : void
+  {method} + resolver(incidencia : int, usuario : int, resolucion : String) : void
+}
+abstract class "JdbcDAO" as dao_JdbcDAO <<DAO>> {
+  {method} + JdbcDAO()
+  {method} # <T> consultar(sql : String, mapper : Mapper<T>, parametros : Object[]) : List<T>
+  {method} # ejecutar(sql : String, parametros : Object[]) : int
+  {method} # insertar(sql : String, parametros : Object[]) : int
+  {method} # eliminarRegistro(sql : String, id : int, mensajeRelacionado : String) : void
+  {method} # contar(sql : String, parametros : Object[]) : long
+  {method} {static} + <T> transaccion(trabajo : Trabajo<T>) : T
+  {method} {static} + cambio(cn : Connection, sql : String, args : Object[]) : int
+  {method} {static} + alta(cn : Connection, sql : String, args : Object[]) : int
+  {method} {static} + filas(cn : Connection, sql : String, args : Object[]) : List<Map<String, Object>>
+  {method} {static} + fila(cn : Connection, sql : String, args : Object[]) : Map<String, Object>
+  {method} {static} - asignar(ps : PreparedStatement, parametros : Object[]) : void
+}
+interface "JdbcDAO.Mapper<T>" as dao_JdbcDAO_Mapper <<interfaz interna>> {
+  {method} + map(rs : ResultSet) : T
+}
+interface "JdbcDAO.Trabajo<T>" as dao_JdbcDAO_Trabajo <<interfaz interna>> {
+  {method} + ejecutar(cn : Connection) : T
+}
+class "LogisticaDAO" as dao_LogisticaDAO <<DAO>> {
+  {method} + LogisticaDAO()
+  {method} + registrar(d : Donacion, s : SolicitudRecojo) : void
+  {method} + registrarMultiples(donaciones : List<Donacion>, s : SolicitudRecojo) : void
+  {method} {static} - auditar(c : Connection, donacion : int, admin : int, estado : String, motivo : String) : void
+  {method} + recojo(id : int, accion : String, fecha : LocalDate, horario : String, responsable : String, nota : String, admin : int) : void
+  {method} + cerrarDonacion(id : int, estado : String, motivo : String, admin : int) : void
+  {method} + comportamiento(usuario : int) : List<Map<String, Object>>
+  {method} + alertas() : List<Map<String, Object>>
+  {method} + historialCuenta(usuario : int) : List<Map<String, Object>>
+  {method} + cuenta(usuario : int, estado : String, motivo : String, admin : int) : void
+  {method} + guardarDonador(u : Usuario, motivo : String, admin : int) : void
+  {method} + crearRuta(r : RutaRecojo) : int
+  {method} + parada(ruta : int, solicitud : int, orden : int, quitar : boolean, mixto : boolean) : void
+  {method} + estadoRuta(ruta : int, estado : String) : void
+}
+class "NecesidadDAO" as dao_NecesidadDAO <<DAO>> {
+  {field} {static} - SELECT : String
+  {method} + NecesidadDAO()
+  {method} + gestionarPropia(n : Necesidad, usuario : int, accion : String) : void
+  {method} + eliminar(id : int) : void
+  {method} + listar(comedorId : Integer, activas : boolean) : List<Necesidad>
+  {method} + buscar(id : int) : Necesidad
+  {method} + guardar(n : Necesidad) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} - map(rs : ResultSet) : Necesidad
+}
+class "ProductoDAO" as dao_ProductoDAO <<DAO>> {
+  {field} {static} - catalogoVerificado : boolean
+  {method} + ProductoDAO()
+  {method} - asegurarCatalogoBase() : void
+  {method} + eliminar(id : int) : void
+  {method} + listar() : List<Producto>
+  {method} + listarActivos() : List<Producto>
+  {method} + buscar(id : int) : Producto
+  {method} + guardar(o : Producto) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} - map(rs : ResultSet) : Producto
+}
+class "PuntoAcopioDAO" as dao_PuntoAcopioDAO <<DAO>> {
+  {method} + PuntoAcopioDAO()
+  {method} + listar(activos : boolean) : List<PuntoAcopio>
+  {method} + buscar(id : int) : PuntoAcopio
+  {method} + guardar(p : PuntoAcopio) : void
+  {method} + estado(id : int, estado : String) : void
+  {method} + eliminar(id : int) : void
+  {method} - map(r : ResultSet) : PuntoAcopio
+}
+class "RutaRecojoDAO" as dao_RutaRecojoDAO <<DAO>> {
+  {method} + RutaRecojoDAO()
+  {method} + listar() : List<RutaRecojo>
+  {method} + crear(r : RutaRecojo) : int
+}
+class "SolicitudRecojoDAO" as dao_SolicitudRecojoDAO <<DAO>> {
+  {method} + SolicitudRecojoDAO()
+  {method} + listar(usuario : Integer, estado : String, distrito : String) : List<SolicitudRecojo>
+  {method} + registrar(c : Connection, s : SolicitudRecojo) : void
+  {method} - map(r : ResultSet) : SolicitudRecojo
+}
+class "UsuarioDAO" as dao_UsuarioDAO <<DAO>> {
+  {method} + UsuarioDAO()
+  {method} + eliminar(id : int) : void
+  {method} + buscarEmail(email : String) : Usuario
+  {method} + buscar(id : int) : Usuario
+  {method} + listar() : List<Usuario>
+  {method} + registrar(u : Usuario) : void
+  {method} + actualizarPerfil(u : Usuario) : void
+  {method} + guardarAdministrado(u : Usuario) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + totalDonadores() : long
+  {method} - map(rs : ResultSet) : Usuario
+}
+}
+package "com.comedorsolidario.filter" as filter #F1F8F4 {
+class "SeguridadFilter" as filter_SeguridadFilter {
+  {method} + SeguridadFilter()
+  {method} + doFilter(request : ServletRequest, response : ServletResponse, chain : FilterChain) : void
+}
+}
+package "com.comedorsolidario.model" as model #F1F8F4 {
+class "Campania" as model_Campania {
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - fechaInicio : LocalDate
+  {field} - fechaFin : LocalDate
+  {field} - estado : String
+  {method} + Campania()
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getComedorId() : int
+  {method} + setComedorId(comedorId : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(nombre : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(descripcion : String) : void
+  {method} + getFechaInicio() : LocalDate
+  {method} + setFechaInicio(fechaInicio : LocalDate) : void
+  {method} + getFechaFin() : LocalDate
+  {method} + setFechaFin(fechaFin : LocalDate) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+}
+class "Comedor" as model_Comedor {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - direccion : String
+  {field} - zona : String
+  {field} - distrito : String
+  {field} - provincia : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + Comedor()
+  {method} + Comedor(id : int)
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(nombre : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(descripcion : String) : void
+  {method} + getDireccion() : String
+  {method} + setDireccion(direccion : String) : void
+  {method} + getZona() : String
+  {method} + setZona(zona : String) : void
+  {method} + getDistrito() : String
+  {method} + setDistrito(distrito : String) : void
+  {method} + getProvincia() : String
+  {method} + setProvincia(provincia : String) : void
+  {method} + getResponsable() : String
+  {method} + setResponsable(responsable : String) : void
+  {method} + getTelefono() : String
+  {method} + setTelefono(telefono : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+  {method} + getFechaRegistro() : LocalDateTime
+  {method} + setFechaRegistro(fechaRegistro : LocalDateTime) : void
+}
+class "DetalleRutaRecojo" as model_DetalleRutaRecojo {
+  {field} - rutaId : int
+  {field} - solicitudId : int
+  {field} - orden : int
+  {field} - direccion : String
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - estado : String
+  {field} - donador : String
+  {method} + DetalleRutaRecojo()
+  {method} + getRutaId() : int
+  {method} + setRutaId(value : int) : void
+  {method} + getSolicitudId() : int
+  {method} + setSolicitudId(value : int) : void
+  {method} + getOrden() : int
+  {method} + setOrden(value : int) : void
+  {method} + getDireccion() : String
+  {method} + setDireccion(value : String) : void
+  {method} + getDistrito() : String
+  {method} + setDistrito(value : String) : void
+  {method} + getHorario() : String
+  {method} + setHorario(value : String) : void
+  {method} + getResponsable() : String
+  {method} + setResponsable(value : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(value : String) : void
+  {method} + getDonador() : String
+  {method} + setDonador(value : String) : void
+}
+class "Donacion" as model_Donacion {
+  {field} - modalidad : String
+  {field} - puntoAcopioId : Integer
+  {field} - puntoAcopioNombre : String
+  {field} - motivo : String
+  {field} - estadoRecojo : String
+  {field} - activo : boolean
+  {field} - id : int
+  {field} - donanteId : int
+  {field} - comedorId : int
+  {field} - tipo : String
+  {field} - cantidad : BigDecimal
+  {field} - unidad : String
+  {field} - descripcion : String
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {field} - fechaEntrega : LocalDateTime
+  {field} - comedorNombre : String
+  {field} - donanteNombre : String
+  {method} + getModalidad() : String
+  {method} + setModalidad(v : String) : void
+  {method} + getPuntoAcopioId() : Integer
+  {method} + setPuntoAcopioId(v : Integer) : void
+  {method} + getPuntoAcopioNombre() : String
+  {method} + setPuntoAcopioNombre(v : String) : void
+  {method} + getMotivo() : String
+  {method} + setMotivo(v : String) : void
+  {method} + getEstadoRecojo() : String
+  {method} + setEstadoRecojo(v : String) : void
+  {method} + isActivo() : boolean
+  {method} + setActivo(activo : boolean) : void
+  {method} + Donacion()
+  {method} + Donacion(id : int)
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getDonanteId() : int
+  {method} + setDonanteId(donanteId : int) : void
+  {method} + getComedorId() : int
+  {method} + setComedorId(comedorId : int) : void
+  {method} + getTipo() : String
+  {method} + setTipo(tipo : String) : void
+  {method} + getCantidad() : BigDecimal
+  {method} + setCantidad(cantidad : BigDecimal) : void
+  {method} + getUnidad() : String
+  {method} + setUnidad(unidad : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(descripcion : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+  {method} + getFechaRegistro() : LocalDateTime
+  {method} + setFechaRegistro(fechaRegistro : LocalDateTime) : void
+  {method} + getFechaEntrega() : LocalDateTime
+  {method} + setFechaEntrega(fechaEntrega : LocalDateTime) : void
+  {method} + getComedorNombre() : String
+  {method} + setComedorNombre(comedorNombre : String) : void
+  {method} + getDonanteNombre() : String
+  {method} + setDonanteNombre(donanteNombre : String) : void
+}
+class "Necesidad" as model_Necesidad {
+  {field} - productoId : Integer
+  {field} - id : int
+  {field} - comedorId : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - cantidadNecesaria : BigDecimal
+  {field} - unidad : String
+  {field} - prioridad : String
+  {field} - estado : String
+  {field} - comedorNombre : String
+  {method} + getProductoId() : Integer
+  {method} + setProductoId(productoId : Integer) : void
+  {method} + Necesidad()
+  {method} + Necesidad(id : int)
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getComedorId() : int
+  {method} + setComedorId(comedorId : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(nombre : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(descripcion : String) : void
+  {method} + getCantidadNecesaria() : BigDecimal
+  {method} + setCantidadNecesaria(cantidadNecesaria : BigDecimal) : void
+  {method} + getUnidad() : String
+  {method} + setUnidad(unidad : String) : void
+  {method} + getPrioridad() : String
+  {method} + setPrioridad(prioridad : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+  {method} + getComedorNombre() : String
+  {method} + setComedorNombre(comedorNombre : String) : void
+}
+class "Producto" as model_Producto {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - descripcion : String
+  {field} - unidad : String
+  {field} - estado : String
+  {method} + Producto()
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(nombre : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(descripcion : String) : void
+  {method} + getUnidad() : String
+  {method} + setUnidad(unidad : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+}
+class "PuntoAcopio" as model_PuntoAcopio {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarios : String
+  {field} - responsable : String
+  {field} - telefono : String
+  {field} - estado : String
+  {method} + PuntoAcopio()
+  {method} + getId() : int
+  {method} + setId(value : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(value : String) : void
+  {method} + getDireccion() : String
+  {method} + setDireccion(value : String) : void
+  {method} + getProvincia() : String
+  {method} + setProvincia(value : String) : void
+  {method} + getDistrito() : String
+  {method} + setDistrito(value : String) : void
+  {method} + getZona() : String
+  {method} + setZona(value : String) : void
+  {method} + getReferencia() : String
+  {method} + setReferencia(value : String) : void
+  {method} + getHorarios() : String
+  {method} + setHorarios(value : String) : void
+  {method} + getResponsable() : String
+  {method} + setResponsable(value : String) : void
+  {method} + getTelefono() : String
+  {method} + setTelefono(value : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(value : String) : void
+}
+class "ResumenProducto" as model_ResumenProducto {
+  {field} {static} - LITROS_POR_ENVASE : BigDecimal
+  {field} - nombre : String
+  {field} - unidad : String
+  {field} - cantidadTotal : BigDecimal
+  {field} - necesidades : List<Necesidad>
+  {method} + ResumenProducto(nombre : String, unidad : String, necesidades : List<Necesidad>)
+  {method} + getNombre() : String
+  {method} + getUnidad() : String
+  {method} + getCantidadTotal() : BigDecimal
+  {method} + getNecesidades() : List<Necesidad>
+  {method} + getEnvases20Litros() : BigDecimal
+  {method} + getLitrosRestantes() : BigDecimal
+}
+class "RutaRecojo" as model_RutaRecojo {
+  {field} - id : int
+  {field} - fecha : LocalDate
+  {field} - distrito : String
+  {field} - horario : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {method} + RutaRecojo()
+  {method} + getId() : int
+  {method} + setId(value : int) : void
+  {method} + getFecha() : LocalDate
+  {method} + setFecha(value : LocalDate) : void
+  {method} + getDistrito() : String
+  {method} + setDistrito(value : String) : void
+  {method} + getHorario() : String
+  {method} + setHorario(value : String) : void
+  {method} + getResponsable() : String
+  {method} + setResponsable(value : String) : void
+  {method} + getObservaciones() : String
+  {method} + setObservaciones(value : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(value : String) : void
+}
+class "SolicitudRecojo" as model_SolicitudRecojo {
+  {field} - id : int
+  {field} - donacionId : int
+  {field} - direccion : String
+  {field} - provincia : String
+  {field} - distrito : String
+  {field} - zona : String
+  {field} - referencia : String
+  {field} - horarioPreferido : String
+  {field} - telefono : String
+  {field} - horarioProgramado : String
+  {field} - responsable : String
+  {field} - observaciones : String
+  {field} - estado : String
+  {field} - donador : String
+  {field} - email : String
+  {field} - descripcion : String
+  {field} - comedor : String
+  {field} - fechaPreferida : LocalDate
+  {field} - fechaProgramada : LocalDate
+  {method} + SolicitudRecojo()
+  {method} + getId() : int
+  {method} + setId(value : int) : void
+  {method} + getDonacionId() : int
+  {method} + setDonacionId(value : int) : void
+  {method} + getDireccion() : String
+  {method} + setDireccion(value : String) : void
+  {method} + getProvincia() : String
+  {method} + setProvincia(value : String) : void
+  {method} + getDistrito() : String
+  {method} + setDistrito(value : String) : void
+  {method} + getZona() : String
+  {method} + setZona(value : String) : void
+  {method} + getReferencia() : String
+  {method} + setReferencia(value : String) : void
+  {method} + getHorarioPreferido() : String
+  {method} + setHorarioPreferido(value : String) : void
+  {method} + getTelefono() : String
+  {method} + setTelefono(value : String) : void
+  {method} + getHorarioProgramado() : String
+  {method} + setHorarioProgramado(value : String) : void
+  {method} + getResponsable() : String
+  {method} + setResponsable(value : String) : void
+  {method} + getObservaciones() : String
+  {method} + setObservaciones(value : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(value : String) : void
+  {method} + getDonador() : String
+  {method} + setDonador(value : String) : void
+  {method} + getEmail() : String
+  {method} + setEmail(value : String) : void
+  {method} + getDescripcion() : String
+  {method} + setDescripcion(value : String) : void
+  {method} + getComedor() : String
+  {method} + setComedor(value : String) : void
+  {method} + getFechaPreferida() : LocalDate
+  {method} + setFechaPreferida(value : LocalDate) : void
+  {method} + getFechaProgramada() : LocalDate
+  {method} + setFechaProgramada(value : LocalDate) : void
+}
+class "Usuario" as model_Usuario {
+  {field} - id : int
+  {field} - nombre : String
+  {field} - apellido : String
+  {field} - email : String
+  {field} - passwordHash : String
+  {field} - telefono : String
+  {field} - rol : String
+  {field} - comedorId : Integer
+  {field} - estado : String
+  {field} - fechaRegistro : LocalDateTime
+  {method} + getComedorId() : Integer
+  {method} + setComedorId(comedorId : Integer) : void
+  {method} + Usuario()
+  {method} + Usuario(id : int)
+  {method} + getId() : int
+  {method} + setId(id : int) : void
+  {method} + getNombre() : String
+  {method} + setNombre(nombre : String) : void
+  {method} + getApellido() : String
+  {method} + setApellido(apellido : String) : void
+  {method} + getEmail() : String
+  {method} + setEmail(email : String) : void
+  {method} + getPasswordHash() : String
+  {method} + setPasswordHash(passwordHash : String) : void
+  {method} + getTelefono() : String
+  {method} + setTelefono(telefono : String) : void
+  {method} + getRol() : String
+  {method} + setRol(rol : String) : void
+  {method} + getEstado() : String
+  {method} + setEstado(estado : String) : void
+  {method} + getFechaRegistro() : LocalDateTime
+  {method} + setFechaRegistro(fechaRegistro : LocalDateTime) : void
+}
+}
+package "com.comedorsolidario.service" as service #F3EBFA {
+class "ResumenProductosService" as service_ResumenProductosService {
+  {method} + ResumenProductosService()
+  {method} + buscar(necesidades : List<Necesidad>, nombre : String, unidad : String) : ResumenProducto
+  {method} + resumir(necesidades : List<Necesidad>) : List<ResumenProducto>
+  {method} - normalizar(valor : String) : String
+  {method} - unidad(valor : String) : String
+}
+}
+package "com.comedorsolidario.service.logistica" as service_logistica #F3EBFA {
+class "LogisticaService" as service_logistica_LogisticaService <<Spring Service>> {
+  {field} - dao : LogisticaDAO
+  {method} + LogisticaService()
+  {method} {static} + hoy() : LocalDate
+  {method} {static} + fechaFutura(f : LocalDate) : void
+  {method} {static} + terminal(s : Object) : boolean
+  {method} {static} + siguienteRecojo(actual : String, accion : String) : String
+  {method} + registrar(d : Donacion, s : SolicitudRecojo) : void
+  {method} + registrarMultiples(donaciones : List<Donacion>, s : SolicitudRecojo) : void
+  {method} + recojo(id : int, accion : String, fecha : LocalDate, horario : String, responsable : String, nota : String, admin : int) : void
+  {method} + cerrarDonacion(id : int, estado : String, motivo : String, admin : int) : void
+  {method} + comportamiento(usuario : int) : List<Map<String, Object>>
+  {method} + alertas() : List<Map<String, Object>>
+  {method} + historialCuenta(usuario : int) : List<Map<String, Object>>
+  {method} + cuenta(usuario : int, estado : String, motivo : String, admin : int) : void
+  {method} + guardarDonador(u : Usuario, motivo : String, admin : int) : void
+  {method} + crearRuta(r : RutaRecojo) : int
+  {method} + parada(ruta : int, solicitud : int, orden : int, quitar : boolean, mixto : boolean) : void
+  {method} + estadoRuta(ruta : int, estado : String) : void
+}
+}
+package "com.comedorsolidario.util" as util #F1F8F4 {
+class "ConexionBD" as util_ConexionBD {
+  {field} {static} - CONFIG : Properties
+  {method} - ConexionBD()
+  {method} {static} - valor(entorno : String, clave : String, defecto : String) : String
+  {method} {static} + getConnection() : Connection
+}
+class "ImagenComedor" as util_ImagenComedor {
+  {field} {static} + MAX_BYTES : long
+  {field} - directorio : Path
+  {method} + ImagenComedor()
+  {method} + buscar(id : int) : Path
+  {method} + preparar(foto : Part, predeterminada : boolean) : Path
+  {method} - validar(foto : Part) : BufferedImage
+  {method} + guardar(temporal : Path, id : int) : void
+}
+class "PasswordUtil" as util_PasswordUtil {
+  {field} {static} - ITERACIONES : int
+  {method} - PasswordUtil()
+  {method} {static} + hash(password : String) : String
+  {method} {static} + verificar(password : String, almacenado : String) : boolean
+  {method} {static} - derivar(password : String, sal : byte[], iteraciones : int) : byte[]
+}
+class "UbicacionComedor" as util_UbicacionComedor {
+  {field} {static} - DISTRITOS : Map<String, List<String>>
+  {method} - UbicacionComedor()
+  {method} {static} + distritos() : Map<String, List<String>>
+  {method} {static} + provincia(valor : String) : String
+  {method} {static} + distrito(provincia : String, valor : String) : String
+  {method} {static} - clave(valor : String) : String
+}
+class "ValidacionUtil" as util_ValidacionUtil {
+  {method} - ValidacionUtil()
+  {method} {static} + texto(r : HttpServletRequest, campo : String, max : int, obligatorio : boolean) : String
+  {method} {static} + fecha(valor : String) : java.time.LocalDate
+  {method} {static} + id(valor : String) : int
+  {method} {static} + email(r : HttpServletRequest) : String
+  {method} {static} + telefono(valor : String) : String
+  {method} {static} + password(r : HttpServletRequest) : String
+  {method} {static} + cantidad(valor : String) : BigDecimal
+  {method} {static} + cantidad(valor : String, unidad : String) : BigDecimal
+  {method} {static} + opcion(valor : String, permitidas : String[]) : String
+}
+}
+class "jakarta.servlet.http.HttpServlet" as HttpServlet <<externa Jakarta>>
+HttpServlet <|-- controller_BaseServlet
+interface "jakarta.servlet.Filter" as Filter <<externa Jakarta>>
+Filter <|.. filter_SeguridadFilter
+controller_BaseServlet <|-- controller_AdminCampaniaServlet
+controller_AdminCampaniaServlet ..> dao_CampaniaDAO
+controller_AdminCampaniaServlet ..> dao_ComedorDAO
+controller_AdminCampaniaServlet ..> model_Campania
+controller_BaseServlet <|-- controller_AdminComedorServlet
+controller_AdminComedorServlet ..> dao_ComedorDAO
+controller_AdminComedorServlet ..> dao_NecesidadDAO
+controller_AdminComedorServlet ..> model_Comedor
+controller_AdminComedorServlet ..> util_ImagenComedor
+controller_AdminComedorServlet ..> util_UbicacionComedor
+controller_BaseServlet <|-- controller_AdminDashboardServlet
+controller_AdminDashboardServlet ..> dao_ComedorDAO
+controller_AdminDashboardServlet ..> dao_DonacionDAO
+controller_AdminDashboardServlet ..> dao_UsuarioDAO
+controller_AdminDashboardServlet ..> service_logistica_LogisticaService
+controller_BaseServlet <|-- controller_AdminDonacionServlet
+controller_AdminDonacionServlet ..> dao_ComedorDAO
+controller_AdminDonacionServlet ..> dao_DonacionDAO
+controller_AdminDonacionServlet ..> dao_EntregaDAO
+controller_AdminDonacionServlet ..> dao_UsuarioDAO
+controller_AdminDonacionServlet ..> model_Donacion
+controller_AdminDonacionServlet ..> model_Usuario
+controller_BaseServlet <|-- controller_AdminProductoServlet
+controller_AdminProductoServlet ..> dao_NecesidadDAO
+controller_AdminProductoServlet ..> dao_ProductoDAO
+controller_AdminProductoServlet ..> model_Necesidad
+controller_AdminProductoServlet ..> model_Producto
+controller_AdminProductoServlet ..> model_ResumenProducto
+controller_AdminProductoServlet ..> service_ResumenProductosService
+controller_BaseServlet <|-- controller_AdminUsuarioServlet
+controller_AdminUsuarioServlet ..> dao_ComedorDAO
+controller_AdminUsuarioServlet ..> dao_UsuarioDAO
+controller_AdminUsuarioServlet ..> model_Usuario
+controller_AdminUsuarioServlet ..> service_logistica_LogisticaService
+controller_AdminUsuarioServlet ..> util_PasswordUtil
+controller_BaseServlet <|-- controller_ComedorServlet
+controller_ComedorServlet ..> dao_CampaniaDAO
+controller_ComedorServlet ..> dao_ComedorDAO
+controller_ComedorServlet ..> dao_NecesidadDAO
+controller_ComedorServlet ..> model_Comedor
+controller_ComedorServlet ..> util_UbicacionComedor
+controller_BaseServlet <|-- controller_ConfiguracionServlet
+controller_ConfiguracionServlet ..> dao_ConfiguracionDAO
+controller_BaseServlet <|-- controller_DonacionServlet
+controller_DonacionServlet ..> dao_ComedorDAO
+controller_DonacionServlet ..> dao_ConfiguracionDAO
+controller_DonacionServlet ..> dao_DonacionDAO
+controller_DonacionServlet ..> dao_JdbcDAO
+controller_DonacionServlet ..> dao_ProductoDAO
+controller_DonacionServlet ..> dao_PuntoAcopioDAO
+controller_DonacionServlet ..> dao_UsuarioDAO
+controller_DonacionServlet ..> model_Donacion
+controller_DonacionServlet ..> model_Producto
+controller_DonacionServlet ..> model_SolicitudRecojo
+controller_DonacionServlet ..> service_logistica_LogisticaService
+controller_BaseServlet <|-- controller_DonadorDashboardServlet
+controller_DonadorDashboardServlet ..> dao_DonacionDAO
+controller_BaseServlet <|-- controller_EntregaServlet
+controller_EntregaServlet ..> dao_EntregaDAO
+controller_BaseServlet <|-- controller_FotoComedorServlet
+controller_FotoComedorServlet ..> dao_ComedorDAO
+controller_FotoComedorServlet ..> model_Comedor
+controller_FotoComedorServlet ..> util_ImagenComedor
+controller_BaseServlet <|-- controller_InicioServlet
+controller_InicioServlet ..> dao_ComedorDAO
+controller_InicioServlet ..> dao_DonacionDAO
+controller_InicioServlet ..> dao_UsuarioDAO
+controller_BaseServlet <|-- controller_LoginServlet
+controller_LoginServlet ..> dao_UsuarioDAO
+controller_LoginServlet ..> model_Usuario
+controller_LoginServlet ..> util_PasswordUtil
+controller_logistica_LogisticaController ..> dao_DetalleRutaRecojoDAO
+controller_logistica_LogisticaController ..> dao_DonacionDAO
+controller_logistica_LogisticaController ..> dao_PuntoAcopioDAO
+controller_logistica_LogisticaController ..> dao_RutaRecojoDAO
+controller_logistica_LogisticaController ..> dao_SolicitudRecojoDAO
+controller_logistica_LogisticaController ..> dao_UsuarioDAO
+controller_logistica_LogisticaController ..> model_PuntoAcopio
+controller_logistica_LogisticaController ..> model_RutaRecojo
+controller_logistica_LogisticaController ..> service_logistica_LogisticaService
+controller_BaseServlet <|-- controller_LogoutServlet
+controller_BaseServlet <|-- controller_NecesidadServlet
+controller_NecesidadServlet ..> dao_ComedorDAO
+controller_NecesidadServlet ..> dao_NecesidadDAO
+controller_NecesidadServlet ..> dao_ProductoDAO
+controller_NecesidadServlet ..> model_Necesidad
+controller_NecesidadServlet ..> model_Producto
+controller_BaseServlet <|-- controller_PerfilServlet
+controller_PerfilServlet ..> dao_UsuarioDAO
+controller_PerfilServlet ..> model_Usuario
+controller_BaseServlet <|-- controller_PortalComedorServlet
+controller_PortalComedorServlet ..> dao_ComedorDAO
+controller_PortalComedorServlet ..> dao_EntregaDAO
+controller_PortalComedorServlet ..> dao_NecesidadDAO
+controller_PortalComedorServlet ..> model_Necesidad
+controller_BaseServlet <|-- controller_RegistroServlet
+controller_RegistroServlet ..> dao_UsuarioDAO
+controller_RegistroServlet ..> model_Usuario
+controller_RegistroServlet ..> util_PasswordUtil
+dao_JdbcDAO <|-- dao_CampaniaDAO
+dao_CampaniaDAO ..> model_Campania
+dao_JdbcDAO <|-- dao_ComedorDAO
+dao_ComedorDAO ..> model_Comedor
+dao_JdbcDAO <|-- dao_ConfiguracionDAO
+dao_JdbcDAO <|-- dao_DetalleRutaRecojoDAO
+dao_DetalleRutaRecojoDAO ..> model_DetalleRutaRecojo
+dao_JdbcDAO <|-- dao_DonacionDAO
+dao_DonacionDAO ..> dao_ConfiguracionDAO
+dao_DonacionDAO ..> model_Donacion
+dao_DonacionDAO ..> util_ValidacionUtil
+dao_JdbcDAO ..> dao_JdbcDAO_Mapper
+dao_JdbcDAO ..> dao_JdbcDAO_Trabajo
+dao_JdbcDAO ..> util_ConexionBD
+dao_LogisticaDAO ..> dao_ConfiguracionDAO
+dao_LogisticaDAO ..> dao_DonacionDAO
+dao_LogisticaDAO ..> dao_EntregaDAO
+dao_LogisticaDAO ..> dao_RutaRecojoDAO
+dao_LogisticaDAO ..> dao_SolicitudRecojoDAO
+dao_LogisticaDAO ..> model_Donacion
+dao_LogisticaDAO ..> model_RutaRecojo
+dao_LogisticaDAO ..> model_SolicitudRecojo
+dao_LogisticaDAO ..> model_Usuario
+dao_LogisticaDAO ..> util_ValidacionUtil
+dao_JdbcDAO <|-- dao_NecesidadDAO
+dao_NecesidadDAO ..> dao_EntregaDAO
+dao_NecesidadDAO ..> model_Necesidad
+dao_JdbcDAO <|-- dao_ProductoDAO
+dao_ProductoDAO ..> model_Producto
+dao_JdbcDAO <|-- dao_PuntoAcopioDAO
+dao_PuntoAcopioDAO ..> model_PuntoAcopio
+dao_JdbcDAO <|-- dao_RutaRecojoDAO
+dao_RutaRecojoDAO ..> model_RutaRecojo
+dao_JdbcDAO <|-- dao_SolicitudRecojoDAO
+dao_SolicitudRecojoDAO ..> model_SolicitudRecojo
+dao_JdbcDAO <|-- dao_UsuarioDAO
+dao_UsuarioDAO ..> model_Usuario
+filter_SeguridadFilter ..> dao_ComedorDAO
+filter_SeguridadFilter ..> dao_UsuarioDAO
+filter_SeguridadFilter ..> model_Comedor
+filter_SeguridadFilter ..> model_Usuario
+model_ResumenProducto ..> model_Necesidad
+service_logistica_LogisticaService ..> dao_LogisticaDAO
+service_logistica_LogisticaService ..> model_Donacion
+service_logistica_LogisticaService ..> model_RutaRecojo
+service_logistica_LogisticaService ..> model_SolicitudRecojo
+service_logistica_LogisticaService ..> model_Usuario
+service_ResumenProductosService ..> model_Necesidad
+service_ResumenProductosService ..> model_ResumenProducto
+model_Comedor "0..1" -- "0..*" model_Usuario : comedorId (asignación por ID)
+model_Usuario "1" -- "0..*" model_Donacion : donanteId (ID)
+model_Comedor "1" -- "0..*" model_Donacion : comedorId (ID)
+model_Comedor "1" -- "0..*" model_Necesidad : comedorId (ID)
+model_Producto "0..1" -- "0..*" model_Necesidad : productoId (ID)
+model_Comedor "1" -- "0..*" model_Campania : comedorId (ID)
+model_PuntoAcopio "0..1" -- "0..*" model_Donacion : puntoAcopioId (ID)
+model_Donacion "1" -- "0..1" model_SolicitudRecojo : donacionId (ID)
+model_RutaRecojo "1" -- "0..*" model_DetalleRutaRecojo : rutaId (ID)
+model_SolicitudRecojo "1" -- "0..*" model_DetalleRutaRecojo : solicitudId (ID)
+model_ResumenProducto "0..*" o-- "0..*" model_Necesidad : necesidades (List compartida)
+note bottom of dao_EntregaDAO
+  Recepciones, incidencias y eventos se consultan
+  mediante List<Map<String,Object>>.
+  No hay clases Recepcion o Incidencia en el código.
+  Solo el COMEDOR destinatario confirma la recepción.
+end note
+legend bottom
+  Código real del 1 de diciembre de 2026. + público · - privado · # protegido · ~ paquete.
+  Líneas continuas con cardinalidad: relaciones del dominio implementadas por campos ID.
+  Triángulo: herencia/implementación. Línea punteada: dependencia Java observada en el fuente.
+  Relaciones por ID no equivalen a atributos de tipo objeto. Sin clases ni servicios inventados.
+  Usuario.rol es String: ADMIN / DONADOR / COMEDOR. No hay subclases por rol; COMEDOR usa comedorId.
+endlegend
+@enduml

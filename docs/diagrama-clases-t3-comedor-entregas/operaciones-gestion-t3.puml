@@ -1,0 +1,135 @@
+@startuml
+skinparam dpi 180
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 11
+skinparam classFontSize 11
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #EAF1FC
+skinparam classBorderColor #234977
+skinparam classFontColor #122846
+skinparam ArrowColor #244674
+skinparam ArrowFontSize 10
+skinparam nodesep 55
+skinparam ranksep 70
+hide circle
+hide empty members
+title Comedor Solidario — Operaciones reales de gestión (anexo al modelo T3)
+left to right direction
+class UsuarioDAO <<DAO>> {
+  {method} + registrar(...) : void
+  {method} + listar() : List<Usuario>
+  {method} + buscar(...) : Usuario
+  {method} + buscarEmail(...) : Usuario
+  {method} + actualizarPerfil(...) : void
+  {method} + eliminar(...) : void
+}
+class ComedorDAO <<DAO>> {
+  {method} + guardar(...) : void
+  {method} + listar(...) : List<Comedor>
+  {method} + buscar(...) : Comedor
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class NecesidadDAO <<DAO>> {
+  {method} + gestionarPropia(...) : void
+  {method} + guardar(...) : void
+  {method} + listar(...) : List<Necesidad>
+  {method} + buscar(...) : Necesidad
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class ProductoDAO <<DAO>> {
+  {method} + guardar(...) : void
+  {method} + listar() : List<Producto>
+  {method} + listarActivos() : List<Producto>
+  {method} + buscar(...) : Producto
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class CampaniaDAO <<DAO>> {
+  {method} + guardar(...) : void
+  {method} + listar() : List<Campania>
+  {method} + buscar(...) : Campania
+  {method} + cambiarEstado(...) : void
+  {method} + eliminar(...) : void
+}
+class DonacionDAO <<DAO>> {
+  {method} + registrar(...) : void
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<Donacion>
+  {method} + buscar(...) : Donacion
+  {method} + actualizar(...) : void
+  {method} + cambiarVigencia(...) : void
+  {method} {static} + comprobarCupo(...) : void
+}
+class PuntoAcopioDAO <<DAO>> {
+  {method} + guardar(...) : void
+  {method} + listar(...) : List<PuntoAcopio>
+  {method} + buscar(...) : PuntoAcopio
+  {method} + estado(...) : void
+  {method} + eliminar(...) : void
+}
+class SolicitudRecojoDAO <<DAO>> {
+  {method} + registrar(...) : void
+  {method} + listar(...) : List<SolicitudRecojo>
+}
+class RutaRecojoDAO <<DAO>> {
+  {method} + crear(...) : int
+  {method} + listar() : List<RutaRecojo>
+}
+class DetalleRutaRecojoDAO <<DAO>> {
+  {method} + listar(...) : List<DetalleRutaRecojo>
+}
+class EntregaDAO <<recepción y trazabilidad>> {
+  {method} + donaciones(...) : List<Map<String, Object>>
+  {method} + decidir(...) : void
+  {method} + recepcion(...) : void
+  {method} + cancelar(...) : void
+  {method} + acopio(...) : void
+  {method} + incidencia(...) : void
+  {method} + resolver(...) : void
+  {method} + eventos(...) : List<Map<String, Object>>
+  {method} + incidencias(...) : List<Map<String, Object>>
+}
+class ConfiguracionDAO <<configuración ADMIN>> {
+  {method} + listar() : List<Map<String, Object>>
+  {method} + guardar(...) : void
+  {method} {static} + limite(...) : int
+}
+class LogisticaService <<servicio>> {
+  {method} + registrar(...) : void
+  {method} + registrarMultiples(...) : void
+  {method} + recojo(...) : void
+  {method} + crearRuta(...) : int
+  {method} + parada(...) : void
+  {method} + estadoRuta(...) : void
+  {method} + guardarDonador(...) : void
+  {method} + cuenta(...) : void
+}
+class ResumenProductosService <<servicio>> {
+  {method} + resumir(...) : List<ResumenProducto>
+  {method} + buscar(...) : ResumenProducto
+}
+class LogisticaDAO <<DAO>> {
+  {method} + registrar(...) : void
+  {method} + registrarMultiples(...) : void
+  {method} + recojo(...) : void
+  {method} + crearRuta(...) : int
+  {method} + parada(...) : void
+  {method} + estadoRuta(...) : void
+  {method} + guardarDonador(...) : void
+}
+LogisticaService --> LogisticaDAO : delega
+LogisticaDAO ..> DonacionDAO
+LogisticaDAO ..> SolicitudRecojoDAO
+LogisticaDAO ..> RutaRecojoDAO
+LogisticaDAO ..> EntregaDAO : autorización
+legend bottom
+  Estas operaciones se declaran en las clases indicadas. No son métodos de Usuario, Comedor o Donacion.
+  guardarDonador(...) conserva su nombre histórico y también gestiona cuentas COMEDOR creadas por ADMIN.
+  Los controladores reciben formularios; los DAO mantienen SQL parametrizado y comprobaciones transaccionales.
+  (...) abrevia parámetros; firmas completas de esta selección: firmas-metodos.md.
+endlegend
+@enduml

@@ -5,6 +5,20 @@ import java.sql.*;
 import java.util.*;
 
 public class NecesidadDAO extends JdbcDAO {
+    /** La propiedad se comprueba dentro de la misma transacción que modifica el registro. */
+    public void gestionarPropia(Necesidad n,int usuario,String accion) throws SQLException {
+        transaccion(c->{
+            EntregaDAO.comedor(c,usuario,n.getComedorId());
+            if(n.getId()!=0)fila(c,"SELECT id FROM necesidades WHERE id=? AND comedor_id=? FOR UPDATE",n.getId(),n.getComedorId());
+            if("eliminar".equals(accion))cambio(c,"DELETE FROM necesidades WHERE id=? AND comedor_id=?",n.getId(),n.getComedorId());
+            else if("estado".equals(accion))cambio(c,"UPDATE necesidades SET estado=? WHERE id=? AND comedor_id=?",n.getEstado(),n.getId(),n.getComedorId());
+            else if("guardar".equals(accion)) {
+                if(n.getId()==0)alta(c,"INSERT INTO necesidades(producto_id,comedor_id,nombre,descripcion,cantidad_necesaria,unidad,prioridad,estado) VALUES(?,?,?,?,?,?,?,?)",n.getProductoId(),n.getComedorId(),n.getNombre(),n.getDescripcion(),n.getCantidadNecesaria(),n.getUnidad(),n.getPrioridad(),n.getEstado());
+                else cambio(c,"UPDATE necesidades SET producto_id=?,nombre=?,descripcion=?,cantidad_necesaria=?,unidad=?,prioridad=?,estado=? WHERE id=? AND comedor_id=?",n.getProductoId(),n.getNombre(),n.getDescripcion(),n.getCantidadNecesaria(),n.getUnidad(),n.getPrioridad(),n.getEstado(),n.getId(),n.getComedorId());
+            }else throw new IllegalArgumentException("Acción inválida.");
+            return null;
+        });
+    }
     /** Borrado físico; las claves foráneas impiden eliminar registros referenciados. */
     public void eliminar(int id) throws SQLException {
         eliminarRegistro("DELETE FROM necesidades WHERE id=?", id,

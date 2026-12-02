@@ -58,8 +58,9 @@ public class AdminDonacionServlet extends BaseServlet {
         }
         if("baja".equals(accion)){dao.darBaja(id(r.getParameter("id")));ir(r,s,"/admin/donaciones","Donación dada de baja; se conserva el historial en la base de datos.");return;}
         if("avanzar".equals(accion)){
-            int ident=id(r.getParameter("id"));boolean cambio=dao.avanzar(ident,opcion(r.getParameter("estadoActual"),"PENDIENTE","ACEPTADA"));
-            ir(r,s,"/admin/donaciones/detalle?id="+ident,cambio?"Estado actualizado.":"No hubo cambios. Revisa el estado actual.");return;
+            int ident=id(r.getParameter("id"));opcion(r.getParameter("estadoActual"),"PENDIENTE");
+            new EntregaDAO().aceptarAdministrador(ident,usuarioId(r));
+            ir(r,s,"/admin/donaciones/detalle?id="+ident,"Donación aceptada. El comedor confirmará la recepción.");return;
         }
         Donacion d=new Donacion();
         try {

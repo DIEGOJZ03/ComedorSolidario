@@ -42,6 +42,10 @@ public class ProductoDAO extends JdbcDAO {
         asegurarCatalogoBase();
         return consultar("SELECT * FROM productos WHERE estado='ACTIVO' ORDER BY nombre ASC", this::map);
     }
+    /** Lectura sin inicialización automática para el catálogo de referencia del comedor. */
+    public List<Producto> listarReferencias() throws SQLException {
+        return consultar("SELECT * FROM productos ORDER BY nombre ASC",this::map);
+    }
     public Producto buscar(int id) throws SQLException {
         List<Producto> lista=consultar("SELECT * FROM productos WHERE id=?",this::map,id);
         return lista.isEmpty()?null:lista.get(0);

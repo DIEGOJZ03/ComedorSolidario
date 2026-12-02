@@ -5,10 +5,10 @@
             <div class="page-heading">
                 <p class="eyebrow">Administración</p>
                 <h1>Usuarios</h1>
-                <p class="text-secondary">Crea y administra donadores. Desactivar conserva la cuenta; Eliminar la borra
+                <p class="text-secondary">Crea y administra donadores y cuentas de comedor. Desactivar conserva la cuenta; Eliminar la borra
                     si no tiene donaciones relacionadas.</p>
             </div>
-            <a class="btn btn-primary mb-4" href="${ctx}/admin/usuarios/formulario">+ Crear donador</a>
+            <a class="btn btn-primary mb-4" href="${ctx}/admin/usuarios/formulario">+ Crear usuario</a>
             <div class="panel table-responsive">
                 <table class="table align-middle">
                     <thead>
@@ -53,7 +53,7 @@
                                         <a class="btn btn-sm btn-outline-primary"
                                             href="${ctx}/admin/usuarios/detalle?id=${item.id}">Ver</a>
                                         <c:choose>
-                                            <c:when test="${item.rol == 'DONADOR'}"><a
+                                            <c:when test="${item.rol != 'ADMIN'}"><a
                                                     class="btn btn-sm btn-outline-secondary"
                                                     href="${ctx}/admin/usuarios/formulario?id=${item.id}">Editar</a>
                                                 <form method="post" action="${ctx}/admin/usuarios" data-confirm
@@ -62,7 +62,7 @@
                                                     data-confirm-message="${item.estado == 'ACTIVO' ? 'El registro quedará inactivo. Se conservarán sus datos y podrás reactivarlo.' : 'El registro volverá a estar activo con sus datos conservados.'}">
                                                     <input type="hidden" name="csrf" value="${sessionScope.csrf}">
                                                     <input type="hidden" name="id" value="${item.id}">
-                                                    <input type="hidden" name="estado"
+                                                    <input type="hidden" name="accion" value="estado"><label>Motivo<input class="form-control" name="motivo" maxlength="1000" required></label><input type="hidden" name="estado"
                                                         value="${item.estado == 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'}">
                                                     <button class="btn btn-sm btn-outline-secondary"
                                                         type="submit">${item.estado == 'ACTIVO' ? 'Desactivar' :

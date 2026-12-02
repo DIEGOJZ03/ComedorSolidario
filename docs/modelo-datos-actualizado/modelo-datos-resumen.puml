@@ -1,0 +1,112 @@
+@startuml
+!pragma layout smetana
+hide circle
+skinparam dpi 160
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam linetype ortho
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 13
+skinparam nodesep 42
+skinparam ranksep 58
+skinparam entityBackgroundColor #F1F8F4
+skinparam entityBorderColor #24634D
+skinparam ArrowColor #536575
+skinparam ArrowFontSize 10
+skinparam titleFontSize 22
+skinparam classBackgroundColor #F1F8F4
+skinparam classBorderColor #24634D
+title Comedor Solidario — Modelo de datos T3 actualizado
+caption 15 tablas · 134 columnas · 20 claves foráneas · ADMIN / DONADOR / COMEDOR
+entity "campanias" as campanias {
+  {field} * id : INT <<PK>>
+  {field} * comedor_id : INT <<FK>>
+}
+entity "comedores" as comedores {
+  {field} * id : INT <<PK>>
+}
+entity "configuracion" as configuracion #EAF2FD {
+  {field} * clave : VARCHAR(60) <<PK>>
+  {field}   actualizado_por : INT <<FK>>
+}
+entity "detalle_ruta_recojo" as detalle_ruta_recojo #EAF2FD {
+  {field} * ruta_id : INT <<PK, FK>>
+  {field} * solicitud_id : INT <<PK, FK>>
+}
+entity "donaciones" as donaciones {
+  {field} * id : INT <<PK>>
+  {field} * donante_id : INT <<FK>>
+  {field} * comedor_id : INT <<FK>>
+  {field}   punto_acopio_id : INT <<FK>>
+}
+entity "historial_donacion" as historial_donacion #EAF2FD {
+  {field} * id : INT <<PK>>
+  {field} * donacion_id : INT <<FK>>
+  {field} * administrador_id : INT <<FK>>
+}
+entity "historial_usuario" as historial_usuario #EAF2FD {
+  {field} * id : INT <<PK>>
+  {field} * usuario_id : INT <<FK>>
+  {field} * administrador_id : INT <<FK>>
+}
+entity "incidencias_entrega" as incidencias_entrega #EAF2FD {
+  {field} * id : INT <<PK>>
+  {field} * donacion_id : INT <<FK>>
+  {field} * reportado_por : INT <<FK>>
+  {field}   resuelto_por : INT <<FK>>
+}
+entity "necesidades" as necesidades {
+  {field} * id : INT <<PK>>
+  {field} * comedor_id : INT <<FK>>
+  {field}   producto_id : INT <<FK>>
+}
+entity "productos" as productos {
+  {field} * id : INT <<PK>>
+}
+entity "puntos_acopio" as puntos_acopio #EAF2FD {
+  {field} * id : INT <<PK>>
+}
+entity "recepciones_donacion" as recepciones_donacion #EAF2FD {
+  {field} * id : INT <<PK>>
+  {field} * donacion_id : INT <<FK, UQ>>
+  {field} * receptor_id : INT <<FK>>
+}
+entity "rutas_recojo" as rutas_recojo #EAF2FD {
+  {field} * id : INT <<PK>>
+}
+entity "solicitudes_recojo" as solicitudes_recojo #EAF2FD {
+  {field} * id : INT <<PK>>
+  {field} * donacion_id : INT <<FK, UQ>>
+}
+entity "usuarios" as usuarios {
+  {field} * id : INT <<PK>>
+  {field}   comedor_id : INT <<FK>>
+}
+comedores ||--o{ campanias : comedor_id
+usuarios |o--o{ configuracion : actualizado_por
+rutas_recojo ||--o{ detalle_ruta_recojo : ruta_id
+solicitudes_recojo ||--o{ detalle_ruta_recojo : solicitud_id
+puntos_acopio |o--o{ donaciones : punto_acopio_id
+comedores ||--o{ donaciones : comedor_id
+usuarios ||--o{ donaciones : donante_id
+donaciones ||--o{ historial_donacion : donacion_id
+usuarios ||--o{ historial_donacion : administrador_id
+usuarios ||--o{ historial_usuario : usuario_id
+usuarios ||--o{ historial_usuario : administrador_id
+donaciones ||--o{ incidencias_entrega : donacion_id
+usuarios ||--o{ incidencias_entrega : reportado_por
+usuarios |o--o{ incidencias_entrega : resuelto_por
+comedores ||--o{ necesidades : comedor_id
+productos |o--o{ necesidades : producto_id
+donaciones ||--o| recepciones_donacion : donacion_id
+usuarios ||--o{ recepciones_donacion : receptor_id
+donaciones ||--o| solicitudes_recojo : donacion_id
+comedores |o--o{ usuarios : comedor_id
+legend bottom
+  PK: clave primaria · FK: clave foránea · UQ: único · *: NOT NULL; sin *: admite NULL.
+  ENUM y restricciones completas: diccionario-datos.md. Las líneas representan FK reales de MySQL.
+  Verde: tablas presentes en la base habitual. Azul: tablas incorporadas por migraciones T3.
+  Estructura final extraída de la instancia de pruebas; la base habitual conserva 6 tablas sin migrar.
+  Vista resumida: solo PK/FK. El diagrama completo contiene las 134 columnas.
+endlegend
+@enduml

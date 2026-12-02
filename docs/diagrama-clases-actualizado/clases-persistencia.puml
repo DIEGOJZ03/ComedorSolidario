@@ -1,0 +1,288 @@
+@startuml
+!pragma layout smetana
+skinparam dpi 150
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName SansSerif
+skinparam defaultFontSize 12
+skinparam classAttributeIconSize 0
+skinparam classBackgroundColor #F1F8F4
+skinparam classBorderColor #24634D
+skinparam ArrowColor #6B7881
+skinparam ArrowFontSize 9
+skinparam nodesep 35
+skinparam ranksep 55
+hide empty members
+title Comedor Solidario — Persistencia, servicios y utilidades
+package "com.comedorsolidario.dao" as dao #FFF3DE {
+class "CampaniaDAO" as dao_CampaniaDAO <<DAO>> {
+  {method} + CampaniaDAO()
+  {method} + eliminar(id : int) : void
+  {method} + listar() : List<Campania>
+  {method} + buscar(id : int) : Campania
+  {method} + guardar(o : Campania) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + listarPublicas(comedorId : int) : List<Campania>
+  {method} - map(rs : ResultSet) : Campania
+}
+class "ComedorDAO" as dao_ComedorDAO <<DAO>> {
+  {method} + ComedorDAO()
+  {method} + listarResponsables() : List<String>
+  {method} + eliminar(id : int) : void
+  {method} + listar(soloActivos : boolean, zona : String, distrito : String, provincia : String) : List<Comedor>
+  {method} + buscar(id : int) : Comedor
+  {method} + guardar(c : Comedor) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + total(activos : boolean) : long
+  {method} - map(rs : ResultSet) : Comedor
+}
+class "ConfiguracionDAO" as dao_ConfiguracionDAO <<DAO>> {
+  {method} + ConfiguracionDAO()
+  {method} {static} + limite(c : Connection, clave : String) : int
+  {method} + listar() : List<Map<String, Object>>
+  {method} + guardar(activas : int, lote : int, actor : int) : void
+}
+class "DetalleRutaRecojoDAO" as dao_DetalleRutaRecojoDAO <<DAO>> {
+  {method} + DetalleRutaRecojoDAO()
+  {method} + listar(ruta : int) : List<DetalleRutaRecojo>
+}
+class "DonacionDAO" as dao_DonacionDAO <<DAO>> {
+  {field} {static} - SELECT : String
+  {method} + DonacionDAO()
+  {method} + eliminar(id : int) : void
+  {method} + listar(donanteId : Integer, estado : String) : List<Donacion>
+  {method} + listarAdministracion(estado : String) : List<Donacion>
+  {method} + cambiarVigencia(id : int, activo : boolean) : void
+  {method} + buscar(id : int) : Donacion
+  {method} + registrar(d : Donacion) : void
+  {method} + registrar(c : Connection, d : Donacion) : void
+  {method} {static} + comprobarCupo(c : Connection, usuario : int, excluir : int) : void
+  {method} + historial(usuario : int) : List<Donacion>
+  {method} + actualizar(d : Donacion) : void
+  {method} + darBaja(id : int) : void
+  {method} + avanzar(id : int, estadoActual : String) : boolean
+  {method} + resumen(donanteId : Integer) : Map<String, Long>
+  {method} - map(rs : ResultSet) : Donacion
+}
+class "EntregaDAO" as dao_EntregaDAO <<DAO>> {
+  {method} + EntregaDAO()
+  {method} + aceptarAdministrador(donacion : int, usuario : int) : void
+  {method} {static} + actor(c : Connection, usuario : int) : Map<String, Object>
+  {method} {static} + administrador(c : Connection, usuario : int) : void
+  {method} {static} + comedor(c : Connection, usuario : int, comedor : int) : void
+  {method} {static} + evento(c : Connection, donacion : int, actor : int, estado : String, motivo : String) : void
+  {method} + donaciones(usuario : int) : List<Map<String, Object>>
+  {method} + eventos(usuario : int) : List<Map<String, Object>>
+  {method} + incidencias(usuario : int) : List<Map<String, Object>>
+  {method} + decidir(donacion : int, usuario : int, aceptar : boolean, motivo : String) : void
+  {method} + recepcion(donacion : int, usuario : int, recibida : BigDecimal, constancia : String, observaciones : String) : void
+  {method} + cancelar(donacion : int, usuario : int, motivo : String) : void
+  {method} + acopio(donacion : int, usuario : int, salida : boolean, motivo : String) : void
+  {method} + incidencia(donacion : int, usuario : int, detalle : String) : void
+  {method} + resolver(incidencia : int, usuario : int, resolucion : String) : void
+}
+abstract class "JdbcDAO" as dao_JdbcDAO <<DAO>> {
+  {method} + JdbcDAO()
+  {method} # <T> consultar(sql : String, mapper : Mapper<T>, parametros : Object[]) : List<T>
+  {method} # ejecutar(sql : String, parametros : Object[]) : int
+  {method} # insertar(sql : String, parametros : Object[]) : int
+  {method} # eliminarRegistro(sql : String, id : int, mensajeRelacionado : String) : void
+  {method} # contar(sql : String, parametros : Object[]) : long
+  {method} {static} + <T> transaccion(trabajo : Trabajo<T>) : T
+  {method} {static} + cambio(cn : Connection, sql : String, args : Object[]) : int
+  {method} {static} + alta(cn : Connection, sql : String, args : Object[]) : int
+  {method} {static} + filas(cn : Connection, sql : String, args : Object[]) : List<Map<String, Object>>
+  {method} {static} + fila(cn : Connection, sql : String, args : Object[]) : Map<String, Object>
+  {method} {static} - asignar(ps : PreparedStatement, parametros : Object[]) : void
+}
+interface "JdbcDAO.Mapper<T>" as dao_JdbcDAO_Mapper <<interfaz interna>> {
+  {method} + map(rs : ResultSet) : T
+}
+interface "JdbcDAO.Trabajo<T>" as dao_JdbcDAO_Trabajo <<interfaz interna>> {
+  {method} + ejecutar(cn : Connection) : T
+}
+class "LogisticaDAO" as dao_LogisticaDAO <<DAO>> {
+  {method} + LogisticaDAO()
+  {method} + registrar(d : Donacion, s : SolicitudRecojo) : void
+  {method} + registrarMultiples(donaciones : List<Donacion>, s : SolicitudRecojo) : void
+  {method} {static} - auditar(c : Connection, donacion : int, admin : int, estado : String, motivo : String) : void
+  {method} + recojo(id : int, accion : String, fecha : LocalDate, horario : String, responsable : String, nota : String, admin : int) : void
+  {method} + cerrarDonacion(id : int, estado : String, motivo : String, admin : int) : void
+  {method} + comportamiento(usuario : int) : List<Map<String, Object>>
+  {method} + alertas() : List<Map<String, Object>>
+  {method} + historialCuenta(usuario : int) : List<Map<String, Object>>
+  {method} + cuenta(usuario : int, estado : String, motivo : String, admin : int) : void
+  {method} + guardarDonador(u : Usuario, motivo : String, admin : int) : void
+  {method} + crearRuta(r : RutaRecojo) : int
+  {method} + parada(ruta : int, solicitud : int, orden : int, quitar : boolean, mixto : boolean) : void
+  {method} + estadoRuta(ruta : int, estado : String) : void
+}
+class "NecesidadDAO" as dao_NecesidadDAO <<DAO>> {
+  {field} {static} - SELECT : String
+  {method} + NecesidadDAO()
+  {method} + gestionarPropia(n : Necesidad, usuario : int, accion : String) : void
+  {method} + eliminar(id : int) : void
+  {method} + listar(comedorId : Integer, activas : boolean) : List<Necesidad>
+  {method} + buscar(id : int) : Necesidad
+  {method} + guardar(n : Necesidad) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} - map(rs : ResultSet) : Necesidad
+}
+class "ProductoDAO" as dao_ProductoDAO <<DAO>> {
+  {field} {static} - catalogoVerificado : boolean
+  {method} + ProductoDAO()
+  {method} - asegurarCatalogoBase() : void
+  {method} + eliminar(id : int) : void
+  {method} + listar() : List<Producto>
+  {method} + listarActivos() : List<Producto>
+  {method} + buscar(id : int) : Producto
+  {method} + guardar(o : Producto) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} - map(rs : ResultSet) : Producto
+}
+class "PuntoAcopioDAO" as dao_PuntoAcopioDAO <<DAO>> {
+  {method} + PuntoAcopioDAO()
+  {method} + listar(activos : boolean) : List<PuntoAcopio>
+  {method} + buscar(id : int) : PuntoAcopio
+  {method} + guardar(p : PuntoAcopio) : void
+  {method} + estado(id : int, estado : String) : void
+  {method} + eliminar(id : int) : void
+  {method} - map(r : ResultSet) : PuntoAcopio
+}
+class "RutaRecojoDAO" as dao_RutaRecojoDAO <<DAO>> {
+  {method} + RutaRecojoDAO()
+  {method} + listar() : List<RutaRecojo>
+  {method} + crear(r : RutaRecojo) : int
+}
+class "SolicitudRecojoDAO" as dao_SolicitudRecojoDAO <<DAO>> {
+  {method} + SolicitudRecojoDAO()
+  {method} + listar(usuario : Integer, estado : String, distrito : String) : List<SolicitudRecojo>
+  {method} + registrar(c : Connection, s : SolicitudRecojo) : void
+  {method} - map(r : ResultSet) : SolicitudRecojo
+}
+class "UsuarioDAO" as dao_UsuarioDAO <<DAO>> {
+  {method} + UsuarioDAO()
+  {method} + eliminar(id : int) : void
+  {method} + buscarEmail(email : String) : Usuario
+  {method} + buscar(id : int) : Usuario
+  {method} + listar() : List<Usuario>
+  {method} + registrar(u : Usuario) : void
+  {method} + actualizarPerfil(u : Usuario) : void
+  {method} + guardarAdministrado(u : Usuario) : void
+  {method} + cambiarEstado(id : int, estado : String) : void
+  {method} + totalDonadores() : long
+  {method} - map(rs : ResultSet) : Usuario
+}
+}
+package "com.comedorsolidario.service" as service #F3EBFA {
+class "ResumenProductosService" as service_ResumenProductosService {
+  {method} + ResumenProductosService()
+  {method} + buscar(necesidades : List<Necesidad>, nombre : String, unidad : String) : ResumenProducto
+  {method} + resumir(necesidades : List<Necesidad>) : List<ResumenProducto>
+  {method} - normalizar(valor : String) : String
+  {method} - unidad(valor : String) : String
+}
+}
+package "com.comedorsolidario.service.logistica" as service_logistica #F3EBFA {
+class "LogisticaService" as service_logistica_LogisticaService <<Spring Service>> {
+  {field} - dao : LogisticaDAO
+  {method} + LogisticaService()
+  {method} {static} + hoy() : LocalDate
+  {method} {static} + fechaFutura(f : LocalDate) : void
+  {method} {static} + terminal(s : Object) : boolean
+  {method} {static} + siguienteRecojo(actual : String, accion : String) : String
+  {method} + registrar(d : Donacion, s : SolicitudRecojo) : void
+  {method} + registrarMultiples(donaciones : List<Donacion>, s : SolicitudRecojo) : void
+  {method} + recojo(id : int, accion : String, fecha : LocalDate, horario : String, responsable : String, nota : String, admin : int) : void
+  {method} + cerrarDonacion(id : int, estado : String, motivo : String, admin : int) : void
+  {method} + comportamiento(usuario : int) : List<Map<String, Object>>
+  {method} + alertas() : List<Map<String, Object>>
+  {method} + historialCuenta(usuario : int) : List<Map<String, Object>>
+  {method} + cuenta(usuario : int, estado : String, motivo : String, admin : int) : void
+  {method} + guardarDonador(u : Usuario, motivo : String, admin : int) : void
+  {method} + crearRuta(r : RutaRecojo) : int
+  {method} + parada(ruta : int, solicitud : int, orden : int, quitar : boolean, mixto : boolean) : void
+  {method} + estadoRuta(ruta : int, estado : String) : void
+}
+}
+package "com.comedorsolidario.util" as util #F1F8F4 {
+class "ConexionBD" as util_ConexionBD {
+  {field} {static} - CONFIG : Properties
+  {method} - ConexionBD()
+  {method} {static} - valor(entorno : String, clave : String, defecto : String) : String
+  {method} {static} + getConnection() : Connection
+}
+class "ImagenComedor" as util_ImagenComedor {
+  {field} {static} + MAX_BYTES : long
+  {field} - directorio : Path
+  {method} + ImagenComedor()
+  {method} + buscar(id : int) : Path
+  {method} + preparar(foto : Part, predeterminada : boolean) : Path
+  {method} - validar(foto : Part) : BufferedImage
+  {method} + guardar(temporal : Path, id : int) : void
+}
+class "PasswordUtil" as util_PasswordUtil {
+  {field} {static} - ITERACIONES : int
+  {method} - PasswordUtil()
+  {method} {static} + hash(password : String) : String
+  {method} {static} + verificar(password : String, almacenado : String) : boolean
+  {method} {static} - derivar(password : String, sal : byte[], iteraciones : int) : byte[]
+}
+class "UbicacionComedor" as util_UbicacionComedor {
+  {field} {static} - DISTRITOS : Map<String, List<String>>
+  {method} - UbicacionComedor()
+  {method} {static} + distritos() : Map<String, List<String>>
+  {method} {static} + provincia(valor : String) : String
+  {method} {static} + distrito(provincia : String, valor : String) : String
+  {method} {static} - clave(valor : String) : String
+}
+class "ValidacionUtil" as util_ValidacionUtil {
+  {method} - ValidacionUtil()
+  {method} {static} + texto(r : HttpServletRequest, campo : String, max : int, obligatorio : boolean) : String
+  {method} {static} + fecha(valor : String) : java.time.LocalDate
+  {method} {static} + id(valor : String) : int
+  {method} {static} + email(r : HttpServletRequest) : String
+  {method} {static} + telefono(valor : String) : String
+  {method} {static} + password(r : HttpServletRequest) : String
+  {method} {static} + cantidad(valor : String) : BigDecimal
+  {method} {static} + cantidad(valor : String, unidad : String) : BigDecimal
+  {method} {static} + opcion(valor : String, permitidas : String[]) : String
+}
+}
+dao_JdbcDAO <|-- dao_CampaniaDAO
+dao_JdbcDAO <|-- dao_ComedorDAO
+dao_JdbcDAO <|-- dao_ConfiguracionDAO
+dao_JdbcDAO <|-- dao_DetalleRutaRecojoDAO
+dao_JdbcDAO <|-- dao_DonacionDAO
+dao_DonacionDAO ..> dao_ConfiguracionDAO
+dao_DonacionDAO ..> util_ValidacionUtil
+dao_JdbcDAO ..> dao_JdbcDAO_Mapper
+dao_JdbcDAO ..> dao_JdbcDAO_Trabajo
+dao_JdbcDAO ..> util_ConexionBD
+dao_LogisticaDAO ..> dao_ConfiguracionDAO
+dao_LogisticaDAO ..> dao_DonacionDAO
+dao_LogisticaDAO ..> dao_EntregaDAO
+dao_LogisticaDAO ..> dao_RutaRecojoDAO
+dao_LogisticaDAO ..> dao_SolicitudRecojoDAO
+dao_LogisticaDAO ..> util_ValidacionUtil
+dao_JdbcDAO <|-- dao_NecesidadDAO
+dao_NecesidadDAO ..> dao_EntregaDAO
+dao_JdbcDAO <|-- dao_ProductoDAO
+dao_JdbcDAO <|-- dao_PuntoAcopioDAO
+dao_JdbcDAO <|-- dao_RutaRecojoDAO
+dao_JdbcDAO <|-- dao_SolicitudRecojoDAO
+dao_JdbcDAO <|-- dao_UsuarioDAO
+service_logistica_LogisticaService ..> dao_LogisticaDAO
+note bottom of dao_EntregaDAO
+  Recepciones, incidencias y eventos se consultan
+  mediante List<Map<String,Object>>.
+  No hay clases Recepcion o Incidencia en el código.
+  Solo el COMEDOR destinatario confirma la recepción.
+end note
+legend bottom
+  Código real del 1 de diciembre de 2026. + público · - privado · # protegido · ~ paquete.
+  Líneas continuas con cardinalidad: relaciones del dominio implementadas por campos ID.
+  Triángulo: herencia/implementación. Línea punteada: dependencia Java observada en el fuente.
+  Relaciones por ID no equivalen a atributos de tipo objeto. Sin clases ni servicios inventados.
+endlegend
+@enduml
