@@ -203,6 +203,16 @@ body { background:var(--paper); }
 .delivery-guide span { display:block; font-size:.85rem; color:var(--muted); margin-top:.5rem; }
 .delivery-filters { display:flex; gap:.6rem; flex-wrap:wrap; margin:1.5rem 0; }
 .delivery-filters>a { display:flex; align-items:center; gap:.5rem; border:1px solid var(--line); border-radius:.7rem; background:white; padding:.6rem .85rem; text-decoration:none; color:var(--ink); font-size:.85rem; }
+/* Formulario de donación por pasos y categorías */
+.donation-step { padding:1.25rem; border:1px solid var(--line); border-radius:1rem; background:#fff; }
+.donation-step-header { display:flex; align-items:center; gap:.75rem; margin-bottom:1rem; }
+.donation-step-num { display:inline-grid; place-items:center; width:1.85rem; height:1.85rem; border-radius:50%; background:var(--brand-dark); color:#fff; font-weight:700; font-size:.85rem; flex:0 0 auto; }
+.choice-pills { display:flex; flex-wrap:wrap; gap:.5rem; }
+.choice-pill { border:1px solid var(--line); background:#f8faf8; color:var(--ink); border-radius:999px; padding:.45rem .9rem; font-size:.88rem; cursor:pointer; transition:all .15s ease; }
+.choice-pill:hover { border-color:var(--brand); background:#eef5ef; }
+.choice-pill.is-active { background:var(--brand-dark); color:#fff; border-color:var(--brand-dark); font-weight:600; }
+.choice-pill small { opacity:.8; font-weight:400; }
+.donacion-bloque--multiple { padding:1.25rem; border:1px solid var(--line); border-radius:1rem; background:#fcfdfb; margin-bottom:1rem; }
 .delivery-filters>a.is-selected { background:var(--brand-dark); color:white; border-color:var(--brand-dark); }
 .filter-count { display:inline-block; background:#eef1e6; color:var(--brand-dark); font-size:.75rem; border-radius:1rem; padding:.15rem .5rem; font-family:var(--font-body); }
 .donation-card-heading { display:flex; justify-content:space-between; align-items:start; flex-wrap:wrap; gap:1rem; }

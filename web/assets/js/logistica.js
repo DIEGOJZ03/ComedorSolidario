@@ -10,12 +10,70 @@
                     input.required = activo;
                 });
             });
+            document.querySelectorAll('[data-modalidad-btn]').forEach(btn => {
+                btn.classList.toggle('is-active', btn.dataset.modalidadBtn === selector.value);
+            });
         }
+        document.querySelectorAll('[data-modalidad-btn]').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selector.value = btn.dataset.modalidadBtn;
+                selector.dispatchEvent(new Event('change'));
+            });
+        });
         selector.addEventListener('change', mostrar);
         mostrar();
     }
 
+    function configurarBloqueChips(bloque) {
+        const selectTipo = bloque.querySelector('[data-tipo-cantidad]');
+        const inputProd = bloque.querySelector('[data-producto-input]');
+        const tipoBtns = bloque.querySelectorAll('[data-tipo-btn]');
+        const prodChips = bloque.querySelectorAll('[data-prod-chip]');
+
+        function sincronizarUI() {
+            const cat = selectTipo ? selectTipo.value : 'ALIMENTOS';
+            tipoBtns.forEach(b => b.classList.toggle('is-active', b.dataset.tipoBtn === cat));
+            prodChips.forEach(c => {
+                const cCat = c.dataset.cat;
+                const visible = cat === 'OTROS' ? cCat === 'TODOS' : (cCat === cat || cCat === 'TODOS');
+                c.hidden = !visible;
+                c.classList.toggle('is-active', inputProd && inputProd.value.trim().toLowerCase() === c.dataset.nombre.toLowerCase());
+            });
+        }
+
+        tipoBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                if (!selectTipo) return;
+                selectTipo.value = btn.dataset.tipoBtn;
+                if (inputProd && (btn.dataset.tipoBtn === 'ALIMENTOS' || btn.dataset.tipoBtn === 'UTENSILIOS')) {
+                    if (inputProd.value.toLowerCase().includes('otro')) inputProd.value = '';
+                }
+                selectTipo.dispatchEvent(new Event('change'));
+                sincronizarUI();
+            });
+        });
+
+        prodChips.forEach(chip => {
+            chip.addEventListener('click', () => {
+                if (!inputProd) return;
+                inputProd.value = chip.dataset.nombre;
+                inputProd.dispatchEvent(new Event('input'));
+                inputProd.dispatchEvent(new Event('change'));
+                sincronizarUI();
+                const cant = bloque.querySelector('[data-input-cantidad]');
+                if (cant && chip.dataset.cat !== 'TODOS') cant.focus();
+            });
+        });
+
+        if (inputProd) inputProd.addEventListener('input', sincronizarUI);
+        if (selectTipo) selectTipo.addEventListener('change', sincronizarUI);
+        sincronizarUI();
+    }
+
     const contenedor = document.getElementById('contenedor-donaciones');
+    if (contenedor) {
+        contenedor.querySelectorAll('[data-donacion-item]').forEach(configurarBloqueChips);
+    }
     const btnAgregar = document.getElementById('btnAgregarDonacion');
     const btnSubmit = document.getElementById('btnSubmitDonacion');
     if (!contenedor || !btnAgregar) return;
@@ -99,6 +157,7 @@
         if (window.configurarValidacionBloqueCantidad) {
             window.configurarValidacionBloqueCantidad(clon);
         }
+        configurarBloqueChips(clon);
         actualizarNumeracion();
     });
 

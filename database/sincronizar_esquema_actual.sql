@@ -22,9 +22,11 @@ CREATE TABLE IF NOT EXISTS comedores (
     distrito VARCHAR(100) NOT NULL,
     provincia VARCHAR(100) NOT NULL,
     responsable VARCHAR(120) NOT NULL,
+    responsable_id INT NULL,
     telefono VARCHAR(20) NOT NULL,
     estado ENUM('ACTIVO', 'INACTIVO') NOT NULL DEFAULT 'ACTIVO',
     fecha_registro DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY uq_comedor_responsable (responsable_id),
     INDEX idx_ubicacion (provincia, distrito, zona)
 ) ENGINE = InnoDB;
 
@@ -331,6 +333,28 @@ SET @sync_sql = IF(
     EXISTS(SELECT 1 FROM information_schema.TABLE_CONSTRAINTS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'usuarios' AND CONSTRAINT_NAME = 'fk_usuario_comedor'),
     'SELECT 1',
     'ALTER TABLE usuarios ADD CONSTRAINT fk_usuario_comedor FOREIGN KEY (comedor_id) REFERENCES comedores (id)'
+);
+PREPARE sync_stmt FROM @sync_sql; EXECUTE sync_stmt; DEALLOCATE PREPARE sync_stmt;
+
+-- 4.4 comedores.responsable_id + UNIQUE + FK (de migracion_t3_responsables.sql)
+SET @sync_sql = IF(
+    EXISTS(SELECT 1 FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'comedores' AND COLUMN_NAME = 'responsable_id'),
+    'SELECT 1',
+    'ALTER TABLE comedores ADD COLUMN responsable_id INT NULL'
+);
+PREPARE sync_stmt FROM @sync_sql; EXECUTE sync_stmt; DEALLOCATE PREPARE sync_stmt;
+
+SET @sync_sql = IF(
+    EXISTS(SELECT 1 FROM information_schema.STATISTICS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'comedores' AND INDEX_NAME = 'uq_comedor_responsable'),
+    'SELECT 1',
+    'ALTER TABLE comedores ADD UNIQUE KEY uq_comedor_responsable (responsable_id)'
+);
+PREPARE sync_stmt FROM @sync_sql; EXECUTE sync_stmt; DEALLOCATE PREPARE sync_stmt;
+
+SET @sync_sql = IF(
+    EXISTS(SELECT 1 FROM information_schema.REFERENTIAL_CONSTRAINTS WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'fk_comedor_responsable'),
+    'SELECT 1',
+    'ALTER TABLE comedores ADD CONSTRAINT fk_comedor_responsable FOREIGN KEY (responsable_id) REFERENCES usuarios (id)'
 );
 PREPARE sync_stmt FROM @sync_sql; EXECUTE sync_stmt; DEALLOCATE PREPARE sync_stmt;
 
