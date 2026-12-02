@@ -14,8 +14,26 @@
         <a class="text-link" href="${ctx}/donante/donaciones">Consultar mis donaciones <ui:icono nombre="arrow"/></a>
     </section><aside class="focus-card donor-focus"><span class="icon-tile"><ui:icono nombre="home"/></span><p class="eyebrow">Una nueva oportunidad de ayudar</p><h2>Hay una mesa<br>esperando tu apoyo.</h2><p>Conoce las necesidades actuales de los comedores antes de decidir tu próximo aporte.</p><a class="btn btn-primary" href="${ctx}/comedores">Explorar comedores <ui:icono nombre="arrow"/></a></aside></div>
     <section class="dashboard-section"><div class="section-heading"><div><p class="eyebrow">A tu alcance</p><h2>¿Qué quieres hacer hoy?</h2></div></div><div class="module-grid donor-modules">
-<a class="module-card" href="${ctx}/donante/donaciones/nueva"><span class="icon-tile"><ui:icono nombre="heart"/></span><span><strong>Realizar una donación</strong><small>Elige un comedor y registra tu aporte</small></span><ui:icono nombre="arrow"/></a><a class="module-card" href="${ctx}/donante/donaciones"><span class="icon-tile"><ui:icono nombre="list"/></span><span><strong>Mis donaciones</strong><small>Consulta el detalle y estado de tus aportes</small></span><ui:icono nombre="arrow"/></a><a class="module-card" href="${ctx}/donante/perfil"><span class="icon-tile"><ui:icono nombre="users"/></span><span><strong>Mi perfil</strong><small>Mantén actualizados tus datos de contacto, para una mejor experiencia</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/donaciones/nueva"><span class="icon-tile"><ui:icono nombre="heart"/></span><span><strong>Realizar una donación</strong><small>Elige un comedor y registra tu aporte</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/donaciones"><span class="icon-tile"><ui:icono nombre="list"/></span><span><strong>Mis donaciones</strong><small>Consulta el detalle y estado de tus aportes</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/seguimiento"><span class="icon-tile"><ui:icono nombre="check"/></span><span><strong>Entregas y cancelaciones</strong><small>Revisa constancias, incidencias o cancela aportes</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/logistica/recojos"><span class="icon-tile"><ui:icono nombre="pin"/></span><span><strong>Mis recojos</strong><small>Sigue tus solicitudes de recojo a domicilio</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/logistica/historial"><span class="icon-tile"><ui:icono nombre="clock"/></span><span><strong>Historial de actividad</strong><small>Consulta todos los eventos de tus donaciones</small></span><ui:icono nombre="arrow"/></a>
+        <a class="module-card" href="${ctx}/donante/perfil"><span class="icon-tile"><ui:icono nombre="users"/></span><span><strong>Mi perfil</strong><small>Mantén actualizados tus datos de contacto</small></span><ui:icono nombre="arrow"/></a>
     </div></section>
 </div>
-<section class="panel my-4"><h2 class="h4">Todos los estados de mis donaciones vigentes</h2><div class="d-flex flex-wrap gap-3"><c:forTokens var="e" items="PENDIENTE,ACEPTADA,PROGRAMADA,ENTREGADA,RECHAZADA,CANCELADA,INCUMPLIDA" delims=","><span>${e}: <strong>${resumen[e]}</strong></span></c:forTokens></div><a class="btn btn-primary mt-3" href="${ctx}/donante/seguimiento">Ver recepciones, incidencias y cancelaciones</a></section>
+<section class="panel my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
+        <div>
+            <p class="eyebrow mb-1">Resumen detallado</p>
+            <h2 class="h4 mb-0">Todos los estados de mis donaciones vigentes</h2>
+        </div>
+        <a class="btn btn-primary" href="${ctx}/donante/seguimiento">Ver recepciones, incidencias y cancelaciones</a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <c:forTokens var="e" items="PENDIENTE,ACEPTADA,PROGRAMADA,ENTREGADA,RECHAZADA,CANCELADA,INCUMPLIDA" delims=",">
+            <span class="badge text-bg-light border px-3 py-2">${e}: <strong>${resumen[e]}</strong></span>
+        </c:forTokens>
+    </div>
+</section>
 <%@ include file="/views/common/footer.jspf" %>

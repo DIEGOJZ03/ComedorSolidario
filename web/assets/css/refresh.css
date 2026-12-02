@@ -185,6 +185,7 @@ body { background:var(--paper); }
 .photo-editor { margin-top:1rem; border-top:1px solid var(--line); padding-top:1.5rem; }
 /* Gestión del comedor y seguimiento de donaciones. */
 .admin-nav { position:sticky; top:0; z-index:1030; box-shadow:0 3px 10px #102c2520; }
+.navbar .nav-link, .navbar .btn { white-space:nowrap; }
 .donation-card, #formulario-necesidad { scroll-margin-top:6rem; }
 .incident-question>summary { display:inline-block; padding:.6rem 1rem; border:1px solid #b74236; border-radius:.6rem; color:#a32e25; background:#fff7f5; }
 .incident-question>summary:hover { color:white; background:#a32e25; }
