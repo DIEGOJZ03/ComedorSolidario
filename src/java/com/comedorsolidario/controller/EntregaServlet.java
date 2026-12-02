@@ -17,8 +17,9 @@ public class EntregaServlet extends BaseServlet {
             ir(r,s,"/comedor/donaciones?filtro="+(r.getServletPath().endsWith("recepciones")?"recibidas":"problemas"),null);return;
         }
         EntregaDAO dao=new EntregaDAO();int uid=usuarioId(r);
-        var incidencias=dao.incidencias(uid);
-        var datos=new ResumenEntregasService().preparar(dao.donaciones(uid),incidencias);
+        boolean gestionComedor=r.getServletPath().startsWith("/comedor/");
+        var incidencias=dao.incidencias(uid,gestionComedor);
+        var datos=new ResumenEntregasService().preparar(dao.donaciones(uid,gestionComedor),incidencias);
         datos.forEach(r::setAttribute);
         String seccion=r.getServletPath().endsWith("/recepciones")?"recepciones":r.getServletPath().endsWith("/incidencias")?"incidencias":"donaciones";
         String filtro="recepciones".equals(seccion)?"recibidas":r.getParameter("filtro");
@@ -26,14 +27,16 @@ public class EntregaServlet extends BaseServlet {
         filtro=opcion(filtro,"todas","revisar","espera","recibir","recibidas","cerradas","enCurso","problemas");
         r.setAttribute("seccion",seccion);r.setAttribute("filtro",filtro);
         r.setAttribute("rutaEntregas",r.getServletPath());
-        r.setAttribute("eventos",dao.eventos(uid));r.setAttribute("incidencias",incidencias);
+        r.setAttribute("esGestionComedor",gestionComedor);
+        r.setAttribute("eventos",dao.eventos(uid,gestionComedor));r.setAttribute("incidencias",incidencias);
         vista(r,s,"entregas/listar.jsp");
     }
     protected void post(HttpServletRequest r,HttpServletResponse s) throws ServletException,IOException,SQLException {
         EntregaDAO dao=new EntregaDAO();int uid=usuarioId(r),ident=id(r.getParameter("id"));
         String accion=texto(r,"accion",30,true),nota=texto(r,"observaciones",1000,true);
         String rol=(String)r.getSession().getAttribute("usuarioRol");
-        if("COMEDOR".equals(rol)) {
+        boolean gestionComedor=r.getServletPath().startsWith("/comedor/");
+        if(gestionComedor) {
             switch(accion) {
                 case "aceptar","rechazar" -> dao.decidir(ident,uid,"aceptar".equals(accion),nota);
                 case "recibir" -> {
@@ -64,6 +67,6 @@ public class EntregaServlet extends BaseServlet {
             case "salida" -> "Se registró la salida del acopio. El comedor confirmará la recepción cuando llegue el aporte.";
             default -> "Donación cancelada. Se guardó el motivo.";
         };
-        ir(r,s,"COMEDOR".equals(rol)?"/comedor/donaciones#donacion-"+ident:r.getServletPath(),mensaje);
+        ir(r,s,gestionComedor?"/comedor/donaciones#donacion-"+ident:r.getServletPath(),mensaje);
     }
 }

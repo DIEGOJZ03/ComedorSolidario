@@ -2,6 +2,8 @@
 
 Actualización: 2 de diciembre de 2026. Amplía la versión de Frankyoel conservando Maven WAR, JSP, Servlets, Spring MVC, JDBC/DAO y los CRUD existentes.
 
+La ampliación posterior de responsables permite también a un DONADOR gestionar el comedor al que ADMIN lo asigne como responsable, conservando sus funciones personales. COMEDOR se muestra como Encargado del comedor y sigue siendo exclusivo. Aplicar además `migracion_t3_responsables.sql`; ver [responsables y acceso combinado](RESPONSABLES_COMEDOR.md) y [verificación actual](VERIFICACION_RESPONSABLES.md). Las reglas de recepción de esta guía se mantienen: nadie confirma una donación propia.
+
 ## Funciones por rol y rúbrica
 
 | Rol / criterio | Implementación y recorrido |
@@ -30,7 +32,7 @@ La recepción se ofrece únicamente para aportes aceptados/programados: en entre
 
 Recepciones muestra cantidades recibidas y constancias. Es un registro de ingresos, **no un inventario de existencias disponibles**: el programa no descuenta consumo ni registra salidas del almacén. Las entregas históricas sin constancia se identifican como tales. Las cantidades, constancias, problemas y respuestas del administrador se consultan dentro de cada donación. El botón rojo ¿Tuviste algún incidente? despliega el formulario para reportar el problema. Se retiraron las pantallas separadas del menú COMEDOR: sus URL anteriores redirigen a filtros de Donaciones para conservar enlaces existentes. ADMIN mantiene su gestión de incidencias.
 
-Estos ajustes reutilizan el esquema existente y no requieren una migración adicional sobre la versión COMEDOR ya migrada. No se agregaron dependencias Maven ni se modificaron credenciales.
+Los ajustes de interfaz y catálogo reutilizan el esquema COMEDOR. La vinculación posterior de responsables sí requiere `migracion_t3_responsables.sql`, que añade `comedores.responsable_id` sin borrar datos. No se agregaron dependencias Maven ni se modificaron credenciales.
 
 ## Por qué cambia la entrega
 

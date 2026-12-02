@@ -1,8 +1,8 @@
 <%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<c:set var="esComedor" value="${sessionScope.usuarioRol == 'COMEDOR'}"/>
+<c:set var="esComedor" value="${esGestionComedor}"/>
 <c:set var="esAdmin" value="${sessionScope.usuarioRol == 'ADMIN'}"/>
-<c:set var="esDonador" value="${sessionScope.usuarioRol == 'DONADOR'}"/>
+<c:set var="esDonador" value="${sessionScope.usuarioRol == 'DONADOR' && !esComedor}"/>
 <c:set var="titulo" value="${seccion == 'recepciones' ? 'Recepciones del comedor' : seccion == 'incidencias' ? 'Incidencias de entrega' : esComedor ? 'Donaciones de mi comedor' : esAdmin ? 'Gestión de entregas' : 'Seguimiento de mis donaciones'}"/>
 <%@ include file="/views/common/header.jspf" %>
 <div class="page-heading">
@@ -61,7 +61,8 @@
             <div class="d-flex flex-wrap gap-2 mt-3"><button name="accion" value="aceptar" class="btn btn-primary">Aceptar donación</button><button name="accion" value="rechazar" class="btn btn-outline-danger">Rechazar con motivo</button></div>
         </form>
     </c:if>
-    <c:if test="${esComedor && d.puedeRecibir}">
+    <c:if test="${esComedor && d.puedeRecibir && d.donante_id == sessionScope.usuarioId}"><p class="alert alert-warning mt-3">Esta es tu propia donación. Otro encargado del comedor debe comprobar y confirmar la recepción física; no puedes confirmarla tú.</p></c:if>
+    <c:if test="${esComedor && d.puedeRecibir && d.donante_id != sessionScope.usuarioId}">
         <details class="delivery-action"><summary>Ya llegó: registrar lo que recibí</summary>
         <form method="post" action="${ctx}${rutaEntregas}" class="row g-3 mt-2" data-confirm data-confirm-title="Confirmar recepción" data-confirm-label="Guardar recepción" data-confirm-message="Confirma únicamente la cantidad que llegó físicamente a tu comedor. La recepción se registra una sola vez y conserva su constancia.">
             <input type="hidden" name="csrf" value="${sessionScope.csrf}"><input type="hidden" name="id" value="${d.id}"><input type="hidden" name="accion" value="recibir">

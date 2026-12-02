@@ -13,7 +13,7 @@ class VerificarInstalacionLimpia {
                 ps.setString(1,"comedor_solidario");
                 try(ResultSet rs=ps.executeQuery()) {rs.next();if(rs.getInt(1)!=0)throw new IllegalStateException("La instancia ya contiene comedor_solidario; no se reinstala ni se borra.");}
             }
-            for(String archivo:new String[]{"comedor_solidario.sql","migracion_t3_logistica.sql","migracion_t3_comedor_entregas.sql"}) {
+            for(String archivo:new String[]{"comedor_solidario.sql","migracion_t3_logistica.sql","migracion_t3_comedor_entregas.sql","migracion_t3_responsables.sql"}) {
                 String sql=Files.readString(Path.of("database",archivo)).replaceAll("(?m)^\\s*--.*$","");
                 try(Statement s=c.createStatement()) {for(String sentencia:sql.split(";"))if(!sentencia.isBlank())s.execute(sentencia);}
                 System.out.println("SQL DE PRUEBA OK: "+archivo);

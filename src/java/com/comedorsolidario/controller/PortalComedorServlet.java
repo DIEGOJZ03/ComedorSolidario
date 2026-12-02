@@ -19,9 +19,9 @@ public class PortalComedorServlet extends BaseServlet {
             r.setAttribute("comedor",new ComedorDAO().buscar(cid));
             var necesidades=new NecesidadDAO().listar(cid,false);
             r.setAttribute("necesidadesActivas",necesidades.stream().filter(n->"ACTIVA".equals(n.getEstado())).count());
-            EntregaDAO dao=new EntregaDAO();var incidencias=dao.incidencias(usuarioId(r));
+            EntregaDAO dao=new EntregaDAO();var incidencias=dao.incidencias(usuarioId(r),true);
             r.setAttribute("incidencias",incidencias);
-            new ResumenEntregasService().preparar(dao.donaciones(usuarioId(r)),incidencias).forEach(r::setAttribute);
+            new ResumenEntregasService().preparar(dao.donaciones(usuarioId(r),true),incidencias).forEach(r::setAttribute);
             vista(r,s,"comedor/dashboard.jsp");return;
         }
         if(r.getParameter("id")!=null && !r.getParameter("id").isBlank()) {

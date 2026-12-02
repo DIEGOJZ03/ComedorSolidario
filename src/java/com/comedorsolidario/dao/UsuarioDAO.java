@@ -5,24 +5,30 @@ import java.sql.*;
 import java.util.*;
 
 public class UsuarioDAO extends JdbcDAO {
+    private static final String CONSULTA = "SELECT u.*, (SELECT c.id FROM comedores c WHERE c.responsable_id=u.id AND c.estado='ACTIVO') comedor_responsable_id FROM usuarios u";
     /** Borrado físico; las claves foráneas impiden eliminar registros referenciados. */
     public void eliminar(int id) throws SQLException {
         eliminarRegistro("DELETE FROM usuarios WHERE id=? AND rol IN ('DONADOR','COMEDOR')", id,
-                "El donador tiene donaciones relacionadas. No se eliminó la cuenta. Puedes desactivarla para conservar su historial.");
+                "La cuenta tiene donaciones, recepciones o un comedor relacionado. No se eliminó. Puedes desactivarla para conservar su historial.");
     }
 
     public Usuario buscarEmail(String email) throws SQLException {
-        List<Usuario> lista = consultar("SELECT * FROM usuarios WHERE email=?", this::map, email);
+        List<Usuario> lista = consultar(CONSULTA + " WHERE u.email=?", this::map, email);
         return lista.isEmpty() ? null : lista.get(0);
     }
 
     public Usuario buscar(int id) throws SQLException {
-        List<Usuario> lista = consultar("SELECT * FROM usuarios WHERE id=?", this::map, id);
+        List<Usuario> lista = consultar(CONSULTA + " WHERE u.id=?", this::map, id);
         return lista.isEmpty() ? null : lista.get(0);
     }
 
     public List<Usuario> listar() throws SQLException {
-        return consultar("SELECT * FROM usuarios ORDER BY id DESC", this::map);
+        return consultar(CONSULTA + " ORDER BY u.id DESC", this::map);
+    }
+
+    /** Cuentas activas; nunca se muestran administradores como posibles responsables. */
+    public List<Usuario> listarCandidatosResponsables(Integer actual) throws SQLException {
+        return consultar(CONSULTA + " WHERE (u.estado='ACTIVO' OR u.id=?) AND u.rol IN ('DONADOR','COMEDOR') ORDER BY u.nombre,u.apellido,u.id", this::map, actual);
     }
 
     public void registrar(Usuario u) throws SQLException {
@@ -67,6 +73,7 @@ public class UsuarioDAO extends JdbcDAO {
         o.setTelefono(rs.getString("telefono"));
         o.setRol(rs.getString("rol"));
         o.setComedorId(rs.getObject("comedor_id", Integer.class));
+        o.setComedorResponsableId(rs.getObject("comedor_responsable_id", Integer.class));
         o.setEstado(rs.getString("estado"));
         o.setFechaRegistro(
                 rs.getTimestamp("fecha_registro") == null

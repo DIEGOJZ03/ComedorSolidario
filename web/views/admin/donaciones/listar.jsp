@@ -23,7 +23,7 @@
     </div>
 </form>
 <div class="panel table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle" data-order-columns="Comedor|Donador|Tipo / aporte|Estado">
         <thead>
             <tr>
                 <th>ID</th>

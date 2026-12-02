@@ -21,8 +21,10 @@ class VerificarComedorEntregas {
  interface Accion {void run() throws Exception;}
  static void rechaza(Accion a,String label)throws Exception {try{a.run();}catch(IllegalArgumentException e){check(true,label);return;}throw new AssertionError("Se permitió: "+label);}
  static void migrar(Connection c)throws Exception {
-  String sql=Files.readString(Path.of("database/migracion_t3_comedor_entregas.sql")).replaceAll("(?m)^\\s*--.*$","");
-  try(Statement s=c.createStatement()){for(String q:sql.split(";"))if(!q.isBlank())s.execute(q);}
+  for(String archivo:List.of("migracion_t3_comedor_entregas.sql","migracion_t3_responsables.sql")) {
+   String sql=Files.readString(Path.of("database",archivo)).replaceAll("(?m)^\\s*--.*$","");
+   try(Statement s=c.createStatement()){for(String q:sql.split(";"))if(!q.isBlank())s.execute(q);}
+  }
  }
  static int nuevoComedor(String nombre)throws Exception {Comedor c=new Comedor();c.setNombre(nombre);c.setDescripcion("Fixture desechable");c.setDireccion("Calle prueba 123");c.setZona("Centro");c.setDistrito("San Isidro");c.setProvincia("Lima");c.setResponsable("Responsable prueba");c.setTelefono("999123456");c.setEstado("ACTIVO");new ComedorDAO().guardar(c);return c.getId();}
  static int usuario(String rol,Integer cid)throws Exception {

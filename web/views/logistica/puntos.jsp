@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Puntos de acopio"/>
 <%@ include file="/views/common/header.jspf" %>
+<%@ include file="/views/logistica/nav-admin.jspf" %>
 <div class="page-heading">
 <h1>Puntos de acopio</h1></div>
 

@@ -12,6 +12,10 @@ public class Comedor {
     private String distrito;
     private String provincia;
     private String responsable;
+    private Integer responsableId;
+
+    public Integer getResponsableId() { return responsableId; }
+    public void setResponsableId(Integer id) { responsableId = id; }
     private String telefono;
     private String estado;
     private LocalDateTime fechaRegistro;

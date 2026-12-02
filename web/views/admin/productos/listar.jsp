@@ -55,60 +55,6 @@
     </form>
 </section>
 
-<div class="panel table-responsive mb-4">
-    <h2 class="h4 mb-3">Catálogo de productos administrables</h2>
-    <p class="small text-secondary">Los productos en estado <strong>ACTIVO</strong> aparecen automáticamente en la vista del donador con su unidad asignada para evitar entradas inválidas.</p>
-    <table class="table align-middle">
-        <thead>
-            <tr>
-                <th scope="col">ID</th>
-                <th scope="col">Producto</th>
-                <th scope="col">Unidad asignada</th>
-                <th scope="col">Descripción</th>
-                <th scope="col">Estado</th>
-                <th scope="col">Acciones</th>
-            </tr>
-        </thead>
-        <tbody>
-            <c:forEach var="prod" items="${items}">
-                <tr>
-                    <td>#${prod.id}</td>
-                    <td><strong><c:out value="${prod.nombre}"/></strong></td>
-                    <td><span class="badge text-bg-light border"><c:out value="${prod.unidad}"/></span></td>
-                    <td><c:out value="${prod.descripcion}"/></td>
-                    <td><c:set var="estado" value="${prod.estado}"/><%@ include file="/views/common/badge.jspf" %></td>
-                    <td class="action-group">
-                        <a class="btn btn-sm btn-outline-secondary" href="${ctx}/admin/productos/detalle?id=${prod.id}">Ver</a>
-                        <a class="btn btn-sm btn-outline-primary" href="${ctx}/admin/productos?editarId=${prod.id}#gestion-producto">Editar</a>
-                        <form method="post" action="${ctx}/admin/productos" data-confirm
-                              data-confirm-title="${prod.estado == 'ACTIVO' ? 'Desactivar producto' : 'Reactivar producto'}"
-                              data-confirm-label="${prod.estado == 'ACTIVO' ? 'Desactivar' : 'Reactivar'}"
-                              data-confirm-message="${prod.estado == 'ACTIVO' ? 'El producto dejará de mostrarse en el selector de donaciones, pero conservará su historial.' : 'El producto volverá a mostrarse en el selector de donaciones.'}">
-                            <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                            <input type="hidden" name="accion" value="estado">
-                            <input type="hidden" name="id" value="${prod.id}">
-                            <input type="hidden" name="estado" value="${prod.estado == 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'}">
-                            <button class="btn btn-sm btn-outline-secondary" type="submit">${prod.estado == 'ACTIVO' ? 'Desactivar' : 'Reactivar'}</button>
-                        </form>
-                        <form method="post" action="${ctx}/admin/productos" data-confirm
-                              data-confirm-title="Eliminar definitivamente"
-                              data-confirm-label="Eliminar definitivamente"
-                              data-confirm-message="Se borrará de la base de datos el producto #${prod.id}. Si está vinculado a necesidades, no podrá eliminarse. ¿Deseas continuar?">
-                            <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                            <input type="hidden" name="accion" value="eliminar">
-                            <input type="hidden" name="id" value="${prod.id}">
-                            <button class="btn btn-sm btn-outline-danger" type="submit">Eliminar</button>
-                        </form>
-                    </td>
-                </tr>
-            </c:forEach>
-            <c:if test="${empty items}">
-                <tr><td colspan="6" class="text-center py-3">No hay productos registrados en el catálogo.</td></tr>
-            </c:if>
-        </tbody>
-    </table>
-</div>
-
 <div class="panel table-responsive">
     <h2 class="h4 mb-3">Resumen de productos solicitados en Necesidades</h2>
     <table class="table align-middle">

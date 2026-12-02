@@ -71,14 +71,17 @@ Usar Workbench y revisar los errores despues de cada archivo. La aplicacion no e
 1. Ejecutar `database/comedor_solidario.sql` una sola vez: incluye los datos ficticios iniciales, productos y campañas.
 2. Ejecutar `database/migracion_t3_logistica.sql`.
 3. Ejecutar `database/migracion_t3_comedor_entregas.sql`.
+4. Ejecutar `database/migracion_t3_responsables.sql` (vinculación de la cuenta responsable con el comedor).
 
 No ejecutar ademas `migracion_rubrica.sql`: esa ampliacion ya viene incluida en el instalador inicial.
 
 **Equipo con una base existente:**
 
-Respaldarla primero y aplicar solo las migraciones que falten. No volver a ejecutar el instalador inicial sobre una base con informacion. Si ya tiene las seis tablas T2, aplicar las dos migraciones T3 que correspondan. Para bases anteriores a T2, revisar primero `migracion_rubrica.sql` con el equipo.
+Respaldarla primero y aplicar solo las migraciones que falten. No volver a ejecutar el instalador inicial sobre una base con informacion. Si ya tiene las seis tablas T2, aplicar las tres migraciones T3 que correspondan. Si ya funcionan los paneles COMEDOR y las recepciones, solo falta `migracion_t3_responsables.sql`. Para bases anteriores a T2, revisar primero `migracion_rubrica.sql` con el equipo.
 
 La version completa tiene 15 tablas y `usuarios.rol` admite ADMIN, DONADOR y COMEDOR. Los usuarios de la aplicacion son distintos de los usuarios con los que se conecta a MySQL. El registro publico crea DONADOR; las cuentas COMEDOR las crea un ADMIN y las asigna a un comedor.
+
+En pantalla COMEDOR se llama **Encargado del comedor (acceso exclusivo)**. Para dar acceso adicional a un DONADOR existente, ADMIN selecciona su cuenta en Comedores > Crear/Editar > Responsable. No se cambia su rol ni su contraseña: aparece Gestionar mi comedor junto a sus funciones personales. Ver [RESPONSABLES_COMEDOR.md](RESPONSABLES_COMEDOR.md).
 
 ## 5. Compilar y ejecutar el codigo actual
 

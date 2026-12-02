@@ -5,11 +5,25 @@ body { background:var(--paper); }
 .btn .ui-icon,.text-link .ui-icon { width:19px; height:19px; margin-left:.5rem; }
 .navbar { padding:.75rem 0; }
 .navbar-brand { letter-spacing:-.03em; }
+@media(min-width:992px) {
+    .navbar-expand-lg .navbar-collapse { min-width:0; }
+    .navbar-expand-lg .navbar-nav { flex-wrap:wrap; justify-content:flex-end; }
+    .navbar-expand-lg .navbar-brand { flex-shrink:0; }
+}
 .nav-link { font-weight:550; font-size:.9rem; white-space:nowrap; padding:.4rem .65rem; }
 .admin-nav { background:var(--brand-dark); }
 .admin-nav a { padding:.4rem .75rem; text-decoration:none; font-size:.84rem; border-radius:.4rem; color:rgba(255,255,255,.9); transition:background-color .15s ease; white-space:nowrap; }
 .admin-nav a:hover { background:rgba(255,255,255,.15); color:#fff; }
 .admin-nav a[aria-current="page"] { background:var(--lime); color:var(--brand-dark); font-weight:700; }
+.admin-nav a.nav-comedor-access { background:#f4ce7c; color:#3b2c12; border:1px solid #f4ce7c; font-weight:700; }
+.admin-nav a.nav-comedor-access:hover,.admin-nav a.nav-comedor-access:focus-visible { background:#ffe4a8; color:#2d210d; border-color:#ffe4a8; }
+.table-order-toolbar { display:flex; flex-wrap:wrap; align-items:flex-end; gap:.75rem; padding:1rem; margin:0 0 1rem; border:1px solid var(--line); border-radius:.8rem; background:#f1f5eb; }
+.table-order-field { display:flex; flex-direction:column; gap:.3rem; flex:1 1 170px; min-width:0; max-width:300px; }
+.table-order-field label { color:var(--ink); font-size:.8rem; font-weight:650; }
+.table-order-field .form-select { max-width:100%; }
+.table-order-toolbar>.btn { min-height:38px; white-space:nowrap; }
+.table-order-status { flex:1 0 100%; font-size:.78rem; color:var(--muted); }
+@media(max-width:575px) { .table-order-field { flex-basis:100%; max-width:none; } .table-order-toolbar>.btn { flex:1 1 auto; } }
 .nav-link[aria-current="page"] { color:var(--brand); text-decoration:underline; text-underline-offset:7px; font-weight:700; }
 .btn { border-radius:.7rem; }
 .btn-lime { --bs-btn-color:#203d31; --bs-btn-bg:var(--lime); --bs-btn-border-color:var(--lime); --bs-btn-hover-color:#203d31; --bs-btn-hover-bg:#e5f5bb; --bs-btn-hover-border-color:#e5f5bb; --bs-btn-active-bg:#c8df87; --bs-btn-active-border-color:#c8df87; }
@@ -170,7 +184,7 @@ body { background:var(--paper); }
 @media(prefers-reduced-motion:reduce) { .comedor-card,.module-card { transition:none; } .comedor-card:hover,.module-card:hover { transform:none; } }
 .photo-editor { margin-top:1rem; border-top:1px solid var(--line); padding-top:1.5rem; }
 /* Gestión del comedor y seguimiento de donaciones. */
-.comedor-nav { position:sticky; top:0; z-index:1030; box-shadow:0 3px 10px #102c2520; }
+.admin-nav { position:sticky; top:0; z-index:1030; box-shadow:0 3px 10px #102c2520; }
 .donation-card, #formulario-necesidad { scroll-margin-top:6rem; }
 .incident-question>summary { display:inline-block; padding:.6rem 1rem; border:1px solid #b74236; border-radius:.6rem; color:#a32e25; background:#fff7f5; }
 .incident-question>summary:hover { color:white; background:#a32e25; }

@@ -1,0 +1,298 @@
+Comedor Solidario — verificación del 2 de diciembre de 2026
+Solo MySQL desechable 3308 / Tomcat 18080.
+
+REGRESIÓN EXISTENTE
+OK 1 Migración repetible conserva datos históricos
+OK 2 Lote no supera límite activo
+OK 3 Comedor no configura
+OK 4 Configuración fuera de rango rechazada
+OK 5 No se recibe un aporte pendiente
+OK 6 Comedor ajeno no acepta
+OK 7 Comedor acepta su aporte
+OK 8 Antiguo avance no permite entregar
+OK 9 Donador no confirma su propia entrega
+OK 10 Administrador no sustituye al receptor
+OK 11 Comedor ajeno no confirma
+OK 12 No se recibe más de lo ofrecido
+OK 13 Cero recibido requiere incidencia
+OK 14 Constancia obligatoria
+OK 15 Errores no avanzan el estado
+OK 16 Recepción directa completa
+OK 17 Recepción duplicada rechazada
+OK 18 Consulta comedor ajeno aislada
+OK 19 Donador ve su constancia TOTAL
+OK 20 Recepción parcial abre incidencia
+OK 21 Donador no resuelve incidencia
+OK 22 ADMIN resuelve incidencia con trazabilidad
+OK 23 No se resuelve dos veces
+OK 24 Recojo requiere paso físico previo
+OK 25 Ruta inicia con recojo programado del mismo responsable
+OK 26 Donador no cancela un recojo programado
+OK 27 Recojo físico exige referencia
+OK 28 Recogido no equivale a entregado
+OK 29 Ruta no se completa antes de recepción del comedor
+OK 30 Admin no completa recepción de recojo
+OK 31 Recepción y recojo se cierran atómicamente
+OK 32 Ruta completa después de recepción confirmada
+OK 33 Salida acopio requiere ingreso
+OK 34 Acopio requiere custodia y traslado
+OK 35 Ingreso acopio duplicado rechazado
+OK 36 No cancela donación bajo custodia
+OK 37 Ciclo completo acopio
+OK 38 Donador cancela antes de programación
+OK 39 Cancelación mantiene coherencia del recojo
+OK 40 Comedor rechaza con motivo
+OK 41 Dos recepciones concurrentes generan solo una constancia
+OK 42 Comedor registra y lista necesidad propia
+OK 43 Comedor edita necesidad
+OK 44 Comedor ajeno no elimina necesidad
+OK 45 Comedor desactiva necesidad
+OK 46 Comedor elimina necesidad propia sin dependencias
+OK 47 ADMIN crea cuenta COMEDOR vinculada
+OK 48 Asignación histórica no se altera
+OK 49 ADMIN desactiva comedor con motivo
+OK 50 No se borra cuenta con recepciones relacionadas
+OK 51 Límite configurable se aplica al DAO
+OK 52 Anónimo no accede a comedor
+OK 53 Login real ADMIN
+OK 54 Login real DONADOR
+OK 55 Login real COMEDOR
+OK 56 Login real COMEDOR
+OK 57 JSP real /admin/dashboard
+OK 58 JSP real /admin/usuarios
+OK 59 JSP real /admin/usuarios/formulario
+OK 60 JSP real /admin/usuarios/formulario?id=23
+OK 61 JSP real /admin/configuracion
+OK 62 JSP real /admin/entregas
+OK 63 JSP real /admin/logistica/recojos
+OK 64 JSP real /admin/logistica/rutas
+OK 65 JSP real /admin/productos
+OK 66 JSP real /admin/comedores
+OK 67 JSP real /admin/necesidades
+OK 68 JSP real /admin/campanias
+OK 69 JSP real /admin/donaciones
+OK 70 JSP real /admin/logistica/puntos
+OK 71 JSP real /comedor/dashboard
+OK 72 JSP real /comedor/necesidades
+OK 73 JSP real /comedor/donaciones
+OK 74 Comedor sin acceso ADMIN
+OK 75 Donador sin acceso COMEDOR
+OK 76 Comedor sin acceso DONADOR
+OK 77 Donador visualiza constancia persistida
+OK 78 HTML no filtra datos de otro comedor
+OK 79 POST sin CSRF bloqueado
+OK 80 Formulario comedor acepta
+OK 81 POST donador no confirma ni alterando acción
+OK 82 Formulario confirma recepción y persiste
+OK 83 Vista no accesible directamente
+OK 84 Formulario configuración guarda en MySQL
+OK 85 Formulario configuración rechaza límites incompatibles
+OK 86 Formulario registra producto preservado
+OK 87 Producto se visualiza desde DAO
+OK 88 Formulario edita producto
+OK 89 Formulario desactiva producto
+OK 90 Formulario elimina solo producto de prueba sin relaciones
+OK 91 Formulario comedor registra necesidad
+OK 92 Formulario comedor edita necesidad
+OK 93 Comedor ajeno no abre formulario de necesidad
+OK 94 Formulario comedor desactiva necesidad
+OK 95 Formulario comedor elimina necesidad de prueba
+OK 96 Formulario ADMIN crea COMEDOR
+OK 97 Formulario ADMIN edita COMEDOR
+OK 98 Login real COMEDOR
+OK 99 Formulario ADMIN desactiva COMEDOR con motivo
+OK 100 Sesión de cuenta desactivada pierde acceso inmediatamente
+OK 101 ID manipulado no cambia donación de otro comedor
+OK 102 Donador cancela desde formulario propio
+OK 103 Vista pública preservada /inicio
+OK 104 Vista pública preservada /comedores
+OK 105 Vista pública preservada /registro
+OK 106 Vista pública preservada /acopio/puntos
+OK 107 Módulo DONADOR preservado /donante/dashboard
+OK 108 Módulo DONADOR preservado /donante/perfil
+OK 109 Módulo DONADOR preservado /donante/donaciones/nueva
+OK 110 Módulo DONADOR preservado /donante/donaciones
+OK 111 Módulo DONADOR preservado /donante/logistica/recojos
+OK 112 Módulo DONADOR preservado /donante/logistica/historial
+OK 113 Registro público no permite autoasignarse COMEDOR
+OK 114 Ambos formularios de alta muestran confirmación de contraseña
+OK 115 Editar una cuenta no exige crear contraseña nueva
+OK 116 ADMIN no crea cuenta sin repetir contraseña, incluso sin JavaScript
+OK 117 ADMIN no crea cuenta con contraseñas distintas
+OK 118 ADMIN rechaza contraseña de menos de ocho caracteres
+OK 119 ADMIN crea cuenta con contraseñas coincidentes
+OK 120 Registro público tampoco permite contraseñas distintas
+OK 121 Panel con avisos reales y barra propia del comedor
+OK 122 Acceso anterior integrado en Donaciones /comedor/recepciones
+OK 123 DONADOR no accede a /comedor/recepciones
+OK 124 Acceso anterior integrado en Donaciones /comedor/incidencias
+OK 125 DONADOR no accede a /comedor/incidencias
+OK 126 Filtro de recibidas vacío no muestra datos de otro comedor
+OK 127 Filtros admiten únicamente categorías conocidas
+OK 128 Necesidades de comedor reutilizan catálogo de donaciones
+OK 129 Comedor registra necesidad con producto existente
+OK 130 DAO persiste producto_id y servidor usa nombre/unidad reales del catálogo
+OK 131 Cantidad inválida conserva formulario y datos para corregir
+OK 132 Error de validación no modifica necesidad persistida
+OK 133 Edición conserva vínculo con producto del catálogo
+OK 134 Otro comedor no modifica una necesidad del catálogo
+OK 135 Producto inactivo muestra error antes de guardar
+OK 136 Oferta pendiente se presenta como Por revisar
+OK 137 Entrega directa aceptada habilita formulario de recepción física
+OK 138 Acopio sin salida oculta confirmación de recepción
+OK 139 Recojo sin recoger oculta confirmación de recepción
+OK 140 Enlaces renderizados de filtros apuntan al controlador, no a JSP interna
+OK 141 Formularios renderizados de entregas envían al controlador correcto
+OK 142 Filtro Por revisar muestra únicamente ofertas pendientes
+OK 143 HTML de coordinación explica espera y no ofrece recepción prematura
+OK 144 Aporte bajo custodia no muestra cancelación al donador
+OK 145 Salida física de acopio habilita recepción en el comedor
+OK 146 Entrega incumplida aparece cerrada y no como pendiente de coordinación
+OK 147 Filtros ADMIN conservan su controlador
+OK 148 Formulario DONADOR conserva su controlador
+OK 149 Indicadores agrupan cada donación una sola vez
+OK 150 Recepciones muestran constancias persistidas
+OK 151 Problemas y respuestas aparecen dentro de cada donación
+OK 152 Panel conserva indicadores y avisos sin bloques redundantes
+OK 153 Navegación del comedor concentra recepciones y problemas en Donaciones
+OK 154 Cada donación permite reportar un incidente desde su acción roja
+OK 155 Filtro Aceptadas reúne coordinación y recepción sin ofertas nuevas
+OK 156 Problema reportado desde la misma donación
+OK 157 Filtro Con problemas muestra solo donaciones con revisión abierta
+OK 158 Listado de dieciocho productos básicos disponible sin insertar productos en MySQL
+OK 159 Listado de referencia respeta una baja administrativa de producto
+OK 160 Azúcar usa kilos aunque una referencia tenga una unidad incorrecta
+OK 161 Formulario muestra el listado básico completo
+OK 162 Abrir necesidades no inserta ni modifica el catálogo MySQL
+OK 163 Nombre y unidad del servidor para Arroz: kg
+OK 164 Referencia de catálogo existente u opcional conservada para Arroz
+OK 165 Nombre y unidad del servidor para Azúcar: kg
+OK 166 Referencia de catálogo existente u opcional conservada para Azúcar
+OK 167 Nombre y unidad del servidor para Aceite vegetal: litros
+OK 168 Referencia de catálogo existente u opcional conservada para Aceite vegetal
+OK 169 Nombre y unidad del servidor para Quinua: kg
+OK 170 Referencia de catálogo existente u opcional conservada para Quinua
+OK 171 Nombre y unidad del servidor para Agua potable envasada: litros
+OK 172 Referencia de catálogo existente u opcional conservada para Agua potable envasada
+OK 173 Interfaz DONADOR de registro de donacion abre con catalogo
+OK 174 Formulario DONADOR registra donacion mediante su controlador y DAO
+OK 175 Donacion de formulario persiste cantidad, unidad y estado inicial
+OK 176 COMEDOR acepta la donacion registrada por el formulario DONADOR
+OK 177 Recepcion de formulario cierra la donacion nueva y guarda su constancia
+OK 178 DONADOR consulta la constancia de su donacion creada desde interfaz
+OK 179 Formulario ADMIN registra donacion sin error de DAO
+TOTAL: 179 verificaciones satisfactorias. Base desechable 3308 exclusivamente.
+
+RESPONSABLES Y ACCESO COMBINADO
+OK 1 Login real ADMIN
+OK 2 Login real DONADOR
+OK 3 Formulario de comedor real compila en Tomcat
+OK 4 Selector incluye donador y excluye ADMIN
+OK 5 Responsable es una cuenta, con espacio para el correo y sin texto libre
+OK 6 ADMIN ya no muestra el cuadro retirado
+OK 7 Donador sin asignación no entra a comedor
+OK 8 Donador no puede autoasignarse responsable
+OK 9 POST manipulado no asigna ADMIN
+OK 10 Nuevo comedor exige una cuenta responsable
+OK 11 ADMIN crea comedor con responsable existente
+OK 12 Relación de responsabilidad persistida en MySQL
+OK 13 Donador conserva rol original y contraseña
+OK 14 Sesión ya abierta recibe acceso combinado al refrescar
+OK 15 Responsable accede a panel y necesidades del comedor
+OK 16 Barra de gestión aparece solo dentro del comedor para el donador
+OK 17 Panel del comedor tiene su barra propia para acceso combinado
+OK 18 Correo de acceso seleccionado aparece debajo del responsable
+OK 19 La misma persona no se asigna a dos comedores
+OK 20 Cuenta exclusiva de otro comedor no puede ser responsable aquí
+OK 21 Asignación inválida no cambia responsable anterior
+OK 22 Registro público real de un nuevo candidato
+OK 23 Cuenta recién registrada aparece al abrir formulario
+OK 24 Tarjeta propia explica la restricción y oculta la recepción
+OK 25 Servidor bloquea recepción propia aunque se manipule el formulario
+OK 26 DAO también bloquea autoconfirmación del responsable donador
+OK 27 Login real COMEDOR
+OK 28 Otro encargado confirma físicamente la donación del responsable
+OK 29 Consulta DONADOR no revela aportes ajenos aunque sea responsable
+OK 30 Consulta explícita del comedor muestra donaciones destinadas a su comedor
+OK 31 Ámbitos de los dos paneles se mantienen separados por HTTP
+OK 32 Responsable donador acepta aporte de otra persona desde el comedor
+OK 33 Responsable donador recibe aporte ajeno con constancia
+OK 34 Incidencias se consultan con el ámbito correspondiente
+OK 35 Historial personal no revela eventos de aportes ajenos
+OK 36 Responsable DONADOR registra necesidad desde el formulario real
+OK 37 Responsable edita su necesidad por HTTP y persiste en MySQL
+OK 38 Responsable desactiva necesidad desde su panel
+OK 39 Responsable elimina su necesidad de prueba sin dependencias
+OK 40 Listado de usuarios distingue al donador que también es encargado
+OK 41 Responsable conserva CRUD de necesidades propias
+OK 42 Responsable no administra necesidades de otro comedor
+OK 43 Responsable no decide sobre donación de otro comedor
+OK 44 Panel no muestra donaciones de otros comedores
+OK 45 Cuenta exclusiva de encargado no ve ni accede a funciones DONADOR
+OK 46 Nombre del rol actualizado en creación y consulta
+OK 47 Responsable no obtiene permisos de administrador
+OK 48 Administrador reasigna responsable sin crear otra cuenta
+OK 49 Reasignación retira acceso de comedor de la sesión anterior y conserva DONADOR
+OK 50 DAO rechaza acceso de gestión revocado
+OK 51 Enlace de gestión desaparece al retirar responsabilidad
+OK 52 Login real DONADOR
+OK 53 Nueva persona entra con su contraseña existente
+OK 54 Desactivar comedor retira gestión sin bloquear donaciones personales
+OK 55 Reactivar comedor recupera acceso válido
+OK 56 Cuenta inactiva pierde también su sesión de encargado
+OK 57 Edición conserva visible el responsable actual inactivo
+OK 58 Editar datos no retira silenciosamente al responsable inactivo
+OK 59 No se asigna una cuenta inactiva a otro comedor
+OK 60 Administrador puede retirar responsabilidad conservando contacto histórico
+OK 61 Retirada conserva datos; sesión de cuenta antes desactivada requiere nuevo login
+OK 62 Login real DONADOR
+OK 63 Sin responsabilidad solo queda acceso DONADOR
+OK 64 Cuentas exclusivas previas conservan su acceso
+PRUEBAS RESPONSABLES COMPLETADAS: 64 comprobaciones HTTP/DAO. Solo entorno desechable.
+
+COMPILACIÓN FINAL
+Acceso denegado.
+[INFO] Scanning for projects...
+[INFO] 
+[INFO] ---------------< com.comedorsolidario:ComedorSolidario >----------------
+[INFO] Building Comedor Solidario 1.0.0
+[INFO]   from pom.xml
+[INFO] --------------------------------[ war ]---------------------------------
+[INFO] 
+[INFO] --- clean:3.2.0:clean (default-clean) @ ComedorSolidario ---
+[INFO] Deleting C:\Users\diego\OneDrive\Documentos\Soluciones Web\ComedorSolidario\ComedorSolidario-yoel\target
+[INFO] 
+[INFO] --- resources:3.4.0:resources (default-resources) @ ComedorSolidario ---
+[INFO] Copying 2 resources from src\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ ComedorSolidario ---
+[INFO] Recompiling the module because of changed source code.
+[INFO] Compiling 57 source files with javac [debug release 21] to target\classes
+[INFO] 
+[INFO] --- resources:3.4.0:testResources (default-testResources) @ ComedorSolidario ---
+[INFO] Not copying test resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ ComedorSolidario ---
+[INFO] Not compiling test sources
+[INFO] 
+[INFO] --- surefire:3.2.5:test (default-test) @ ComedorSolidario ---
+[INFO] Tests are skipped.
+[INFO] 
+[INFO] --- war:3.4.0:war (default-war) @ ComedorSolidario ---
+[INFO] Packaging webapp
+[INFO] Assembling webapp [ComedorSolidario] in [C:\Users\diego\OneDrive\Documentos\Soluciones Web\ComedorSolidario\ComedorSolidario-yoel\target\ComedorSolidario]
+[INFO] Processing war project
+[INFO] Copying webapp resources [C:\Users\diego\OneDrive\Documentos\Soluciones Web\ComedorSolidario\ComedorSolidario-yoel\web]
+[INFO] Building war: C:\Users\diego\OneDrive\Documentos\Soluciones Web\ComedorSolidario\ComedorSolidario-yoel\target\ComedorSolidario.war
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD SUCCESS
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  3.689 s
+[INFO] Finished at: 2026-12-02T13:17:58-05:00
+[INFO] ------------------------------------------------------------------------
+
+JASPER
+dic. 02, 2026 1:19:05 P. M. org.apache.jasper.servlet.TldScanner scanJars
+INFORMACIÓN: Al menos un JAR, que se ha explorado buscando TLDs, aún no contenía TLDs. Activar historial de depuración para este historiador para una completa lista de los JARs que fueron explorados y de los que nos se halló TLDs. Saltarse JARs no necesarios durante la exploración puede dar lugar a una mejora de tiempo significativa en el arranque y compilación de JSP .
+dic. 02, 2026 1:19:05 P. M. org.apache.jasper.JspC execute
+INFORMACIÓN: Generation completed with [0] errors in [609] milliseconds

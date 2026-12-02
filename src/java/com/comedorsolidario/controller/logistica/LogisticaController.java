@@ -20,6 +20,21 @@ public class LogisticaController {
  private void exigirAdmin(HttpServletRequest r) {if(!admin(r))throw new ResponseStatusException(HttpStatus.FORBIDDEN);}
  private int usuario(HttpServletRequest r) {Object id=r.getSession().getAttribute("usuarioId");if(id==null)throw new ResponseStatusException(HttpStatus.UNAUTHORIZED);return (Integer)id;}
  private String ok(HttpServletRequest r,String path,String mensaje) {r.getSession().setAttribute("exito",mensaje);return "redirect:"+path;}
+ @GetMapping("/dashboard") public String dashboard(HttpServletRequest r,Model m) throws SQLException {
+  exigirAdmin(r);
+  var puntos=new PuntoAcopioDAO().listar(false);
+  var recojos=new SolicitudRecojoDAO().listar(null,"","");
+  var rutas=new RutaRecojoDAO().listar();
+  var pendientes=recojos.stream().filter(s->"SOLICITADO".equals(s.getEstado())).toList();
+  var activas=rutas.stream().filter(x->"PLANIFICADA".equals(x.getEstado()) || "EN_PROCESO".equals(x.getEstado())).toList();
+  m.addAttribute("puntosActivos",puntos.stream().filter(p->"ACTIVO".equals(p.getEstado())).count());
+  m.addAttribute("solicitudesPendientes",pendientes.size());
+  m.addAttribute("recojosProgramados",recojos.stream().filter(s->"PROGRAMADO".equals(s.getEstado())).count());
+  m.addAttribute("rutasActivas",activas.size());
+  m.addAttribute("solicitudesPorAtender",pendientes.stream().limit(5).toList());
+  m.addAttribute("rutasPorAtender",activas.stream().limit(5).toList());
+  return "dashboard";
+ }
  @GetMapping("/puntos") public String puntos(HttpServletRequest r,Model m) throws SQLException {
   m.addAttribute("administrador",admin(r));m.addAttribute("puntos",new PuntoAcopioDAO().listar(!admin(r)));
   if(r.getParameter("id")!=null) {PuntoAcopio p=new PuntoAcopioDAO().buscar(id(r.getParameter("id")));if(!admin(r)&&!"ACTIVO".equals(p.getEstado()))throw new ResponseStatusException(HttpStatus.NOT_FOUND);m.addAttribute("punto",p);}

@@ -9,7 +9,7 @@
 </div>
 <a class="btn btn-primary mb-4" href="${ctx}/admin/campanias/formulario">+ Crear campaña</a>
 <div class="panel table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle" data-order-disabled="true">
         <thead><tr><th>ID</th><th>ID del comedor</th><th>Nombre</th><th>Fecha inicial</th><th>Fecha final</th><th>Estado</th><th>Acciones</th></tr></thead>
         <tbody>
             <c:forEach var="item" items="${items}">

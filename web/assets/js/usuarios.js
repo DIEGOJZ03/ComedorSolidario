@@ -10,7 +10,7 @@
     const motivo = form.querySelector('[name="motivo"]');
 
     const actualizarRol = () => {
-        const esComedor = rol.value === 'COMEDOR';
+        const esComedor = rol.value === 'COMEDOR' || rol.value === 'DONADOR_ENCARGADO';
         grupoComedor.hidden = !esComedor;
         comedor.disabled = !esComedor;
         comedor.required = esComedor;

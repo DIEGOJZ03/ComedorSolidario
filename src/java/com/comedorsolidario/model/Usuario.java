@@ -12,6 +12,16 @@ public class Usuario {
     private String telefono;
     private String rol;
     private Integer comedorId;
+    private Integer comedorResponsableId;
+
+    public Integer getComedorResponsableId() { return comedorResponsableId; }
+    public void setComedorResponsableId(Integer id) { comedorResponsableId = id; }
+    /** La responsabilidad amplía el acceso del donador; no cambia su rol ni su contraseña. */
+    public Integer getComedorGestionId() {
+        return "COMEDOR".equals(rol) ? comedorId : "DONADOR".equals(rol) ? comedorResponsableId : null;
+    }
+    public boolean isEncargadoComedor() { return getComedorGestionId() != null; }
+    public String getRolVisible() { return "COMEDOR".equals(rol) ? "Encargado del comedor" : rol; }
 
     public Integer getComedorId() { return comedorId; }
     public void setComedorId(Integer comedorId) { this.comedorId = comedorId; }

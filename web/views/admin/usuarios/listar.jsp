@@ -10,7 +10,7 @@
             </div>
             <a class="btn btn-primary mb-4" href="${ctx}/admin/usuarios/formulario">+ Crear usuario</a>
             <div class="panel table-responsive">
-                <table class="table align-middle">
+                <table class="table align-middle" data-order-columns="Rol">
                     <thead>
                         <tr>
                             <th>ID</th>
@@ -42,7 +42,8 @@
                                     <c:out value="${item.telefono}" />
                                 </td>
                                 <td>
-                                    <c:out value="${item.rol}" />
+                                    <c:out value="${item.rolVisible}" />
+                                    <c:if test="${item.rol == 'DONADOR' && item.encargadoComedor}"><span class="badge text-bg-success">También encargado del comedor</span></c:if>
                                 </td>
                                 <td>
                                     <c:out value="${item.estado}" />

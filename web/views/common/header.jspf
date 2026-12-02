@@ -9,7 +9,7 @@
         <link rel="icon" type="image/svg+xml" href="${ctx}/assets/img/logo.svg">
         <link rel="stylesheet" href="${ctx}/assets/vendor/bootstrap/bootstrap.min.css">
         <link rel="stylesheet" href="${ctx}/assets/css/styles.css?v=20261111-2">
-        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261202-3">
+        <link rel="stylesheet" href="${ctx}/assets/css/refresh.css?v=20261202-6">
     </head>
     <body>
         <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -39,34 +39,6 @@
                                     </li>
                                 </c:when>
                                 <c:otherwise>
-                                    <c:choose>
-                                        <c:when test="${sessionScope.usuarioRol == 'ADMIN'}">
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/admin/dashboard">Administración</a>
-                                            </li>
-                                        </c:when>
-                                        <c:when test="${sessionScope.usuarioRol == 'COMEDOR'}">
-                                            <li class="nav-item"><a class="nav-link" href="${ctx}/comedor/dashboard">Mi comedor</a></li>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/dashboard">Mi panel</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/donaciones">Mis donaciones</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/perfil">Mi perfil</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/logistica/recojos">Mis recojos</a>
-                                            </li>
-                                            <li class="nav-item">
-                                                <a class="nav-link" href="${ctx}/donante/logistica/historial">Historial</a>
-                                            </li>
-                                            <li class="nav-item"><a class="nav-link" href="${ctx}/donante/seguimiento">Entregas y cancelaciones</a></li>
-                                        </c:otherwise>
-                                    </c:choose>
                                     <li class="nav-item">
                                         <form method="post" action="${ctx}/logout">
                                             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
@@ -91,17 +63,34 @@
                     <a href="${ctx}/admin/productos">Productos</a>
                     <a href="${ctx}/admin/campanias">Campañas</a>
                     <a href="${ctx}/admin/entregas">Entregas e incidencias</a>
-                    <a href="${ctx}/admin/configuracion">Configuración</a>
-<a href="${ctx}/admin/logistica/puntos">Puntos de Acopio</a><a href="${ctx}/admin/logistica/recojos">Solicitudes de Recojo</a><a href="${ctx}/admin/logistica/rutas">Rutas de Recojo</a><a href="${ctx}/admin/logistica/alertas">Confianza</a>
+                    <a href="${ctx}/admin/logistica/dashboard" ${pageContext.request.getAttribute('jakarta.servlet.forward.servlet_path') == '/admin/logistica' ? 'aria-current="page"' : ''}>Logística</a>
                 </div>
             </nav>
         </c:if>
-        <c:if test="${sessionScope.usuarioRol == 'COMEDOR'}">
+        <c:if test="${sessionScope.usuarioRol == 'DONADOR' && !esGestionComedor}">
+            <nav class="admin-nav donador-nav" aria-label="Accesos del donador">
+                <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
+                    <a href="${ctx}/donante/dashboard">Mi panel</a>
+                    <a href="${ctx}/donante/donaciones">Mis donaciones</a>
+                    <a href="${ctx}/donante/perfil">Mi perfil</a>
+                    <a href="${ctx}/donante/logistica/recojos">Mis recojos</a>
+                    <a href="${ctx}/donante/logistica/historial">Historial</a>
+                    <a href="${ctx}/donante/seguimiento">Entregas y cancelaciones</a>
+                    <c:if test="${sessionScope.usuarioEncargadoComedor}">
+                        <a class="nav-comedor-access ms-sm-auto" href="${ctx}/comedor/dashboard">Gestionar mi comedor</a>
+                    </c:if>
+                </div>
+            </nav>
+        </c:if>
+        <c:if test="${sessionScope.usuarioRol == 'COMEDOR' || (sessionScope.usuarioEncargadoComedor && esGestionComedor)}">
             <nav class="admin-nav comedor-nav" aria-label="Gestión de mi comedor">
-                <div class="container d-flex flex-wrap gap-2 py-2">
+                <div class="container d-flex flex-wrap align-items-center gap-2 py-2">
                     <a href="${ctx}/comedor/dashboard">Panel del comedor</a>
                     <a href="${ctx}/comedor/necesidades">Necesidades</a>
                     <a href="${ctx}/comedor/donaciones">Donaciones</a>
+                    <c:if test="${sessionScope.usuarioRol == 'DONADOR'}">
+                        <a class="nav-comedor-access ms-sm-auto" href="${ctx}/donante/dashboard">Volver a mi panel de donador</a>
+                    </c:if>
                 </div>
             </nav>
         </c:if>

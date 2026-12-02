@@ -1,5 +1,9 @@
 # LEEME - Comedor Solidario: rúbrica y funcionamiento
 
+## Responsables y acceso combinado al comedor
+
+La actualización del 2 de diciembre incorpora responsables vinculados a cuentas existentes, acceso adicional para DONADOR y cuentas exclusivas «Encargado del comedor». Antes de ejecutarla, aplicar manualmente `database/migracion_t3_responsables.sql` después de las migraciones anteriores. Se conserva la base y no se ejecuta SQL al arrancar. Ver [activación y funcionamiento](docs/RESPONSABLES_COMEDOR.md) y [pruebas de la revisión](docs/VERIFICACION_RESPONSABLES.md).
+
 ## Ejecutar la version compartida en otro equipo
 
 Usar la rama `diego/mejoras-comedor-entregas`, **JDK 21 o superior**, **Tomcat 10.1** y una conexion MySQL configurada en ese equipo. Seguir [la guia de instalacion y diagnostico](docs/EJECUTAR_EN_OTRO_EQUIPO.md), que distingue una instalacion nueva de una base existente y explica los errores de Java/Maven/DAO.

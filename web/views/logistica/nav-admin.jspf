@@ -1,0 +1,9 @@
+<%@ page pageEncoding="UTF-8" %>
+<c:if test="${sessionScope.usuarioRol == 'ADMIN'}">
+    <nav class="d-flex flex-wrap gap-2 mb-4" aria-label="Secciones de logística">
+        <a class="btn btn-sm ${titulo == 'Logística' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/admin/logistica/dashboard" ${titulo == 'Logística' ? 'aria-current="page"' : ''}>Panel de logística</a>
+        <a class="btn btn-sm ${titulo == 'Puntos de acopio' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/admin/logistica/puntos" ${titulo == 'Puntos de acopio' ? 'aria-current="page"' : ''}>Puntos de acopio</a>
+        <a class="btn btn-sm ${titulo == 'Solicitudes de recojo' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/admin/logistica/recojos" ${titulo == 'Solicitudes de recojo' ? 'aria-current="page"' : ''}>Solicitudes de recojo</a>
+        <a class="btn btn-sm ${titulo == 'Rutas de recojo' ? 'btn-primary' : 'btn-outline-primary'}" href="${ctx}/admin/logistica/rutas" ${titulo == 'Rutas de recojo' ? 'aria-current="page"' : ''}>Rutas de recojo</a>
+    </nav>
+</c:if>

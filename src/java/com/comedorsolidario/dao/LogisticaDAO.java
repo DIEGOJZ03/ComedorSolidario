@@ -84,26 +84,56 @@ public class LogisticaDAO {
         });
     }
     public void guardarDonador(Usuario u,String motivo,int admin) throws SQLException {
-        transaccion(c->{
+        String acceso=com.comedorsolidario.util.ValidacionUtil.opcion(u.getRol(),"DONADOR","DONADOR_ENCARGADO","COMEDOR");
+        boolean combinado="DONADOR_ENCARGADO".equals(acceso);
+        String rolGuardado=combinado?"DONADOR":acceso;
+        Integer comedorSolicitado="DONADOR".equals(acceso)?null:u.getComedorId();
+        Integer comedorGuardado="COMEDOR".equals(rolGuardado)?comedorSolicitado:null;
+        int guardado=transaccion(c->{
             EntregaDAO.administrador(c,admin);
-            com.comedorsolidario.util.ValidacionUtil.opcion(u.getRol(),"DONADOR","COMEDOR");
-            if("COMEDOR".equals(u.getRol()))fila(c,"SELECT id FROM comedores WHERE id=? AND estado='ACTIVO' FOR UPDATE",u.getComedorId());
-            else u.setComedorId(null);
-            if(u.getId()==0) {
-                u.setId(alta(c,"INSERT INTO usuarios(nombre,apellido,email,password_hash,telefono,rol,estado,comedor_id) VALUES(?,?,?,?,?,?,?,?)",u.getNombre(),u.getApellido(),u.getEmail(),u.getPasswordHash(),u.getTelefono(),u.getRol(),u.getEstado(),u.getComedorId()));
-                alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",u.getId(),admin,u.getEstado(),"Cuenta "+u.getRol()+" creada por el administrador");return null;
+            var anterior=u.getId()==0?null:fila(c,"SELECT estado,rol,comedor_id FROM usuarios WHERE id=? FOR UPDATE",u.getId());
+            if(anterior!=null && "ADMIN".equals(anterior.get("rol")))throw new IllegalArgumentException("Las cuentas ADMIN están protegidas.");
+            var responsables=filas(c,"SELECT id FROM comedores WHERE responsable_id=? FOR UPDATE",u.getId());
+            Integer responsableAnterior=responsables.isEmpty()?null:((Number)responsables.get(0).get("id")).intValue();
+            if(!"DONADOR".equals(acceso)) {
+                if(comedorSolicitado==null || comedorSolicitado<=0)throw new IllegalArgumentException("Selecciona el comedor que gestionará la persona.");
+                var destino=fila(c,"SELECT estado,responsable_id FROM comedores WHERE id=? FOR UPDATE",comedorSolicitado);
+                boolean asignacionActual=Objects.equals(responsableAnterior,comedorSolicitado)
+                        || anterior!=null && "COMEDOR".equals(anterior.get("rol")) && Objects.equals(anterior.get("comedor_id"),comedorSolicitado);
+                if(!"ACTIVO".equals(destino.get("estado")) && !asignacionActual)
+                    throw new IllegalArgumentException("Selecciona un comedor activo.");
+                if(combinado) {
+                    if(destino.get("responsable_id")!=null && !Objects.equals(destino.get("responsable_id"),u.getId()))
+                        throw new IllegalArgumentException("Ese comedor ya tiene un responsable. Reasígnalo primero desde Comedores o selecciona otro comedor.");
+                    if(!"ACTIVO".equals(u.getEstado()) && !Objects.equals(responsableAnterior,comedorSolicitado))
+                        throw new IllegalArgumentException("Activa la cuenta para asignarla como responsable del comedor.");
+                }
             }
-            var anterior=fila(c,"SELECT estado,rol,comedor_id FROM usuarios WHERE id=? FOR UPDATE",u.getId());
-            if("ADMIN".equals(anterior.get("rol")))throw new IllegalArgumentException("Las cuentas ADMIN están protegidas.");
-            if(!u.getRol().equals(anterior.get("rol")))throw new IllegalArgumentException("El rol se conserva para proteger el historial. Crea otra cuenta para otro rol.");
-            if(!Objects.equals(u.getComedorId(),anterior.get("comedor_id")))throw new IllegalArgumentException("La cuenta conserva su comedor por trazabilidad. Desactívala y crea otra para un comedor distinto.");
-            if(!u.getEstado().equals(anterior.get("estado"))) {
+            if(anterior!=null && !u.getEstado().equals(anterior.get("estado"))) {
                 if(motivo.isBlank())throw new IllegalArgumentException("Justifica el cambio de estado de la cuenta.");
                 alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",u.getId(),admin,u.getEstado(),motivo);
             }
-            cambio(c,"UPDATE usuarios SET nombre=?,apellido=?,email=?,telefono=?,estado=? WHERE id=?",u.getNombre(),u.getApellido(),u.getEmail(),u.getTelefono(),u.getEstado(),u.getId());
-            return null;
+            int uid=u.getId();
+            if(uid==0)uid=alta(c,"INSERT INTO usuarios(nombre,apellido,email,password_hash,telefono,rol,estado,comedor_id) VALUES(?,?,?,?,?,?,?,?)",u.getNombre(),u.getApellido(),u.getEmail(),u.getPasswordHash(),u.getTelefono(),rolGuardado,u.getEstado(),comedorGuardado);
+            else cambio(c,"UPDATE usuarios SET nombre=?,apellido=?,email=?,telefono=?,estado=?,rol=?,comedor_id=? WHERE id=?",u.getNombre(),u.getApellido(),u.getEmail(),u.getTelefono(),u.getEstado(),rolGuardado,comedorGuardado,uid);
+
+            Integer responsableFinal=combinado?comedorSolicitado:
+                    "COMEDOR".equals(rolGuardado) && Objects.equals(responsableAnterior,comedorGuardado)?responsableAnterior:null;
+            cambio(c,"UPDATE comedores SET responsable_id=NULL WHERE responsable_id=? AND (? IS NULL OR id<>?)",uid,responsableFinal,responsableFinal);
+            if(combinado) {
+                String nombre=(u.getNombre()+" "+u.getApellido()).trim();
+                cambio(c,"UPDATE comedores SET responsable_id=?,responsable=? WHERE id=?",uid,nombre.substring(0,Math.min(nombre.length(),120)),comedorSolicitado);
+            }
+            if(anterior==null) {
+                alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",uid,admin,u.getEstado(),"Cuenta "+acceso+" creada por el administrador. Comedor: "+comedorSolicitado);
+            } else if(!rolGuardado.equals(anterior.get("rol")) || !Objects.equals(comedorGuardado,anterior.get("comedor_id")) || !Objects.equals(responsableAnterior,responsableFinal)) {
+                String accesoAnterior="DONADOR".equals(anterior.get("rol")) && responsableAnterior!=null?"DONADOR_ENCARGADO":String.valueOf(anterior.get("rol"));
+                Object comedorAnterior="COMEDOR".equals(anterior.get("rol"))?anterior.get("comedor_id"):responsableAnterior;
+                alta(c,"INSERT INTO historial_usuario(usuario_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",uid,admin,u.getEstado(),"Acceso actualizado de "+accesoAnterior+" (comedor "+comedorAnterior+") a "+acceso+" (comedor "+comedorSolicitado+"). Se conserva la misma cuenta y su historial.");
+            }
+            return uid;
         });
+        u.setId(guardado);u.setRol(rolGuardado);u.setComedorId(comedorGuardado);
     }
     public int crearRuta(RutaRecojo r) throws SQLException {fechaFutura(r.getFecha());return new RutaRecojoDAO().crear(r);}
     public void parada(int ruta,int solicitud,int orden,boolean quitar,boolean mixto) throws SQLException {

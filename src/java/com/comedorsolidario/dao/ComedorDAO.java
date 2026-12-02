@@ -52,9 +52,43 @@ public class ComedorDAO extends JdbcDAO {
     }
 
     public void guardar(Comedor c) throws SQLException {
+        transaccion(cn -> { guardar(cn, c); return null; });
+    }
+
+    /** Asignación explícita y atómica: nunca convierte un donador en una cuenta exclusiva. */
+    public void guardarConResponsable(Comedor c, int administrador) throws SQLException {
+        transaccion(cn -> {
+            EntregaDAO.administrador(cn, administrador);
+            Integer responsableAnterior = null;
+            if (c.getId() != 0) {
+                var anterior = fila(cn, "SELECT responsable,responsable_id FROM comedores WHERE id=? FOR UPDATE", c.getId());
+                responsableAnterior = (Integer) anterior.get("responsable_id");
+                if (c.getResponsableId() == null) c.setResponsable((String) anterior.get("responsable"));
+            } else if (c.getResponsableId() == null) {
+                throw new IllegalArgumentException("Selecciona una cuenta como responsable del comedor.");
+            }
+            if (c.getResponsableId() != null) {
+                var u = fila(cn, "SELECT * FROM usuarios WHERE id=? FOR UPDATE", c.getResponsableId());
+                if (!"ACTIVO".equals(u.get("estado")) && !c.getResponsableId().equals(responsableAnterior))
+                    throw new IllegalArgumentException("Selecciona una cuenta activa como responsable.");
+                if (!List.of("DONADOR", "COMEDOR").contains(u.get("rol")))
+                    throw new IllegalArgumentException("Un administrador no puede ser responsable del comedor.");
+                if ("COMEDOR".equals(u.get("rol")) && !Objects.equals(u.get("comedor_id"), c.getId()))
+                    throw new IllegalArgumentException("Esta cuenta de encargado pertenece a otro comedor. Selecciona un donador o una cuenta de este comedor.");
+                if (!filas(cn, "SELECT id FROM comedores WHERE responsable_id=? AND id<>? FOR UPDATE", c.getResponsableId(), c.getId()).isEmpty())
+                    throw new IllegalArgumentException("La persona ya es responsable de otro comedor. Retira primero esa asignación.");
+                String nombre = (u.get("nombre") + " " + u.get("apellido")).trim();
+                c.setResponsable(nombre.substring(0, Math.min(nombre.length(), 120)));
+            }
+            guardar(cn, c);
+            return null;
+        });
+    }
+
+    private void guardar(Connection cn, Comedor c) throws SQLException {
         if (c.getId() == 0) {
-            c.setId(insertar(
-                    "INSERT INTO comedores(nombre,descripcion,direccion,zona,distrito,provincia,responsable,telefono,estado) VALUES (?,?,?,?,?,?,?,?,?)",
+            c.setId(alta(cn,
+                    "INSERT INTO comedores(nombre,descripcion,direccion,zona,distrito,provincia,responsable,telefono,estado,responsable_id) VALUES (?,?,?,?,?,?,?,?,?,?)",
                     c.getNombre(),
                     c.getDescripcion(),
                     c.getDireccion(),
@@ -63,10 +97,10 @@ public class ComedorDAO extends JdbcDAO {
                     c.getProvincia(),
                     c.getResponsable(),
                     c.getTelefono(),
-                    c.getEstado()));
+                    c.getEstado(), c.getResponsableId()));
         } else {
-            if (ejecutar(
-                            "UPDATE comedores SET nombre=?,descripcion=?,direccion=?,zona=?,distrito=?,provincia=?,responsable=?,telefono=?,estado=? WHERE id=?",
+            if (cambio(cn,
+                            "UPDATE comedores SET nombre=?,descripcion=?,direccion=?,zona=?,distrito=?,provincia=?,responsable=?,telefono=?,estado=?,responsable_id=? WHERE id=?",
                             c.getNombre(),
                             c.getDescripcion(),
                             c.getDireccion(),
@@ -76,6 +110,7 @@ public class ComedorDAO extends JdbcDAO {
                             c.getResponsable(),
                             c.getTelefono(),
                             c.getEstado(),
+                            c.getResponsableId(),
                             c.getId())
                     == 0) throw new IllegalArgumentException("El comedor ya no existe.");
         }
@@ -100,6 +135,7 @@ public class ComedorDAO extends JdbcDAO {
         o.setDistrito(rs.getString("distrito"));
         o.setProvincia(rs.getString("provincia"));
         o.setResponsable(rs.getString("responsable"));
+        o.setResponsableId(rs.getObject("responsable_id", Integer.class));
         o.setTelefono(rs.getString("telefono"));
         o.setEstado(rs.getString("estado"));
         o.setFechaRegistro(

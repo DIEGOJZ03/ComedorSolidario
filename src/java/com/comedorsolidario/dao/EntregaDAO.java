@@ -20,7 +20,9 @@ public class EntregaDAO {
     }
     public static void comedor(Connection c,int usuario,int comedor) throws SQLException {
         var u=actor(c,usuario);
-        if(!"COMEDOR".equals(u.get("rol")) || !Objects.equals(u.get("comedor_id"),comedor))
+        boolean exclusivo="COMEDOR".equals(u.get("rol")) && Objects.equals(u.get("comedor_id"),comedor);
+        boolean responsable="DONADOR".equals(u.get("rol")) && !filas(c,"SELECT id FROM comedores WHERE id=? AND responsable_id=? FOR UPDATE",comedor,usuario).isEmpty();
+        if(!exclusivo && !responsable)
             throw new IllegalArgumentException("La operación no corresponde a tu comedor.");
         fila(c,"SELECT id FROM comedores WHERE id=? AND estado='ACTIVO' FOR UPDATE",comedor);
     }
@@ -28,22 +30,46 @@ public class EntregaDAO {
         alta(c,"INSERT INTO historial_donacion(donacion_id,administrador_id,estado,motivo) VALUES(?,?,?,?)",donacion,actor,estado,motivo);
     }
     public List<Map<String,Object>> donaciones(int usuario) throws SQLException {
+        return donaciones(usuario,false);
+    }
+    private record Ambito(String sql,Object[] parametros) {}
+    /** La ruta del comedor usa su ámbito explícito; el panel DONADOR siempre conserva sus propios aportes. */
+    private Ambito ambito(Connection c,int usuario,boolean gestionComedor) throws SQLException {
+        var u=actor(c,usuario);
+        if("COMEDOR".equals(u.get("rol")) || gestionComedor) {
+            Integer cid="COMEDOR".equals(u.get("rol")) ? (Integer)u.get("comedor_id") : null;
+            if(cid==null && "DONADOR".equals(u.get("rol"))) {
+                var asignados=filas(c,"SELECT id FROM comedores WHERE responsable_id=? AND estado='ACTIVO'",usuario);
+                if(!asignados.isEmpty())cid=((Number)asignados.get(0).get("id")).intValue();
+            }
+            if(cid==null)throw new IllegalArgumentException("No tienes un comedor asignado.");
+            comedor(c,usuario,cid);
+            return new Ambito("d.comedor_id=?",new Object[]{cid});
+        }
+        return switch((String)u.get("rol")) {
+            case "ADMIN" -> new Ambito("1=1",new Object[0]);
+            case "DONADOR" -> new Ambito("d.donante_id=?",new Object[]{usuario});
+            default -> throw new IllegalArgumentException("Rol inválido.");
+        };
+    }
+    public List<Map<String,Object>> donaciones(int usuario,boolean gestionComedor) throws SQLException {
         return transaccion(c->{
-            var u=actor(c,usuario);String filtro=switch((String)u.get("rol")) {
-                case "ADMIN" -> "1=1";case "COMEDOR" -> "d.comedor_id=?";case "DONADOR" -> "d.donante_id=?";
-                default -> throw new IllegalArgumentException("Rol inválido.");};
-            Object[] args="ADMIN".equals(u.get("rol"))?new Object[0]:new Object[]{"COMEDOR".equals(u.get("rol"))?u.get("comedor_id"):usuario};
+            var ambito=ambito(c,usuario,gestionComedor);String filtro=ambito.sql();Object[] args=ambito.parametros();
             return filas(c,"SELECT d.*,c.nombre comedor_nombre,u.nombre donador,s.estado estado_recojo,EXISTS(SELECT 1 FROM historial_donacion h WHERE h.donacion_id=d.id AND h.estado='EN_ACOPIO') ingreso_acopio,EXISTS(SELECT 1 FROM historial_donacion h WHERE h.donacion_id=d.id AND h.estado='EN_TRASLADO') salida_acopio,r.id recepcion_id,r.cantidad_recibida,r.resultado,r.constancia,r.observaciones recepcion_observaciones,r.fecha fecha_recepcion,ur.nombre receptor FROM donaciones d JOIN comedores c ON c.id=d.comedor_id JOIN usuarios u ON u.id=d.donante_id LEFT JOIN solicitudes_recojo s ON s.donacion_id=d.id LEFT JOIN recepciones_donacion r ON r.donacion_id=d.id LEFT JOIN usuarios ur ON ur.id=r.receptor_id WHERE "+filtro+" ORDER BY d.id DESC",args);
         });
     }
     public List<Map<String,Object>> eventos(int usuario) throws SQLException {
-        return transaccion(c->{var u=actor(c,usuario);String filtro="ADMIN".equals(u.get("rol"))?"1=1":"COMEDOR".equals(u.get("rol"))?"d.comedor_id=?":"d.donante_id=?";
-            Object[] args="ADMIN".equals(u.get("rol"))?new Object[0]:new Object[]{"COMEDOR".equals(u.get("rol"))?u.get("comedor_id"):usuario};
+        return eventos(usuario,false);
+    }
+    public List<Map<String,Object>> eventos(int usuario,boolean gestionComedor) throws SQLException {
+        return transaccion(c->{var ambito=ambito(c,usuario,gestionComedor);String filtro=ambito.sql();Object[] args=ambito.parametros();
             return filas(c,"SELECT h.*,u.nombre actor,u.rol FROM historial_donacion h JOIN donaciones d ON d.id=h.donacion_id JOIN usuarios u ON u.id=h.administrador_id WHERE "+filtro+" ORDER BY h.id DESC",args);});
     }
     public List<Map<String,Object>> incidencias(int usuario) throws SQLException {
-        return transaccion(c->{var u=actor(c,usuario);String filtro="ADMIN".equals(u.get("rol"))?"1=1":"COMEDOR".equals(u.get("rol"))?"d.comedor_id=?":"d.donante_id=?";
-            Object[] args="ADMIN".equals(u.get("rol"))?new Object[0]:new Object[]{"COMEDOR".equals(u.get("rol"))?u.get("comedor_id"):usuario};
+        return incidencias(usuario,false);
+    }
+    public List<Map<String,Object>> incidencias(int usuario,boolean gestionComedor) throws SQLException {
+        return transaccion(c->{var ambito=ambito(c,usuario,gestionComedor);String filtro=ambito.sql();Object[] args=ambito.parametros();
             return filas(c,"SELECT i.* FROM incidencias_entrega i JOIN donaciones d ON d.id=i.donacion_id WHERE "+filtro+" ORDER BY i.id DESC",args);});
     }
     public void decidir(int donacion,int usuario,boolean aceptar,String motivo) throws SQLException {
@@ -58,6 +84,8 @@ public class EntregaDAO {
     public void recepcion(int donacion,int usuario,BigDecimal recibida,String constancia,String observaciones) throws SQLException {
         transaccion(c->{var d=fila(c,"SELECT * FROM donaciones WHERE id=? AND activo=TRUE FOR UPDATE",donacion);
             comedor(c,usuario,((Number)d.get("comedor_id")).intValue());
+            if(((Number)d.get("donante_id")).intValue()==usuario)
+                throw new IllegalArgumentException("No puedes confirmar la entrega de tu propia donación. Otro encargado del comedor debe comprobar su recepción física.");
             if(!List.of("ACEPTADA","PROGRAMADA").contains(d.get("estado")))throw new IllegalArgumentException("La donación debe estar aceptada o programada y no tener recepción previa.");
             if("RECOJO".equals(d.get("modalidad"))) {
                 var s=fila(c,"SELECT estado FROM solicitudes_recojo WHERE donacion_id=? FOR UPDATE",donacion);

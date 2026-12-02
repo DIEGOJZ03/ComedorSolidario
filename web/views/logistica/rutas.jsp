@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Rutas de recojo"/>
 <%@ include file="/views/common/header.jspf" %>
+<%@ include file="/views/logistica/nav-admin.jspf" %>
 <div class="page-heading">
 <h1>Rutas de recojo</h1></div>
 <p>Agrupación por distrito y fecha, con horario y responsable. Revisa la disponibilidad de cada parada. El orden es manual; no se calcula una ruta geográfica óptima.</p>

@@ -17,7 +17,7 @@ class DiagnosticoConexion {
                 }
             }
             for (String[] col : new String[][] {{"necesidades", "producto_id"}, {"donaciones", "activo"},
-                    {"usuarios", "comedor_id"}, {"donaciones", "modalidad"}, {"donaciones", "punto_acopio_id"}, {"donaciones", "motivo"}}) {
+                    {"usuarios", "comedor_id"}, {"comedores", "responsable_id"}, {"donaciones", "modalidad"}, {"donaciones", "punto_acopio_id"}, {"donaciones", "motivo"}}) {
                 try (ResultSet rs = cn.getMetaData().getColumns(cn.getCatalog(), null, col[0], col[1])) {
                     boolean existe=rs.next();completo &= existe;
                     System.out.println(col[0] + "." + col[1] + ": " + (existe ? "OK" : "FALTA"));

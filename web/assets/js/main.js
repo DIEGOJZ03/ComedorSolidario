@@ -1,5 +1,17 @@
 // La aplicación funciona por formularios GET/POST. JavaScript solo mejora la confirmación.
 document.addEventListener('DOMContentLoaded', () => {
+    const responsable = document.querySelector('[data-responsable-comedor]');
+    const correo = document.querySelector('[data-responsable-correo]');
+    if (!responsable || !correo) return;
+    const actualizar = () => {
+        const email = responsable.selectedOptions[0]?.dataset.email;
+        correo.textContent = email ? `Correo de acceso: ${email}. Usa su contraseña actual.` : 'Selecciona una cuenta para consultar su correo de acceso.';
+    };
+    responsable.addEventListener('change', actualizar);
+    actualizar();
+});
+
+document.addEventListener('DOMContentLoaded', () => {
     const modalElement = document.getElementById('confirmarModal');
     if (!modalElement || !window.bootstrap) return;
     const modal = new bootstrap.Modal(modalElement);

@@ -79,7 +79,8 @@ public class AdminComedorServlet extends BaseServlet {
             c.setZona(texto(r, "zona", 80, true));
             c.setProvincia(UbicacionComedor.provincia(texto(r, "provincia", 100, true)));
             c.setDistrito(UbicacionComedor.distrito(c.getProvincia(), texto(r, "distrito", 100, true)));
-            c.setResponsable(texto(r, "responsable", 120, true));
+            String responsable = r.getParameter("responsableId");
+            if (responsable != null && !responsable.isBlank()) c.setResponsableId(id(responsable));
             c.setTelefono(telefono(r.getParameter("telefono")));
             c.setEstado(opcion(r.getParameter("estado"), "ACTIVO", "INACTIVO"));
             Part foto = r.getContentType() != null && r.getContentType().startsWith("multipart/form-data")
@@ -90,7 +91,7 @@ public class AdminComedorServlet extends BaseServlet {
                 getServletContext().log("No se pudo preparar la foto del comedor", e);
                 throw new IllegalArgumentException("No se pudo guardar la foto. Comprueba que el archivo sea válido y que la carpeta de imágenes tenga permiso de escritura. No se guardaron los datos.");
             }
-            dao.guardar(c);
+            dao.guardarConResponsable(c, usuarioId(r));
             try {
                 imagenes.guardar(temporal, c.getId());
             } catch (IOException e) {
@@ -115,6 +116,9 @@ public class AdminComedorServlet extends BaseServlet {
     }
 
     private void cargarOpciones(HttpServletRequest r, Comedor c) throws SQLException {
+        // Conserva visible al responsable actual aunque su cuenta haya sido desactivada.
+        Comedor guardado = c.getId() == 0 ? null : new ComedorDAO().buscar(c.getId());
+        r.setAttribute("responsables", new UsuarioDAO().listarCandidatosResponsables(guardado == null ? null : guardado.getResponsableId()));
         r.setAttribute("ubicaciones", UbicacionComedor.distritos());
         boolean enviado = "POST".equals(r.getMethod());
         String provincia = enviado ? r.getParameter("provincia") : c.getProvincia();

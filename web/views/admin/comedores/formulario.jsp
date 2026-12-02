@@ -49,8 +49,18 @@
         <input class="form-control" id="zona" name="zona" type="text" maxlength="80" required value='<c:out value="${pageContext.request.method eq 'POST' ? param.zona : comedor.zona}"/>'>
     </div>
     <div class="col-md-6">
-        <label class="form-label" for="responsable">Responsable</label>
-        <input class="form-control" id="responsable" name="responsable" type="text" maxlength="120" required value='<c:out value="${pageContext.request.method eq 'POST' ? param.responsable : comedor.responsable}"/>'>
+        <c:set var="responsableSeleccionado" value="${pageContext.request.method eq 'POST' ? param.responsableId : comedor.responsableId}"/>
+        <label class="form-label" for="responsableId">Responsable del comedor</label>
+        <select class="form-select" id="responsableId" name="responsableId" ${comedor.id == 0 ? 'required' : ''} data-responsable-comedor aria-describedby="responsable-ayuda responsable-correo">
+            <option value="">${comedor.id == 0 ? 'Selecciona una persona registrada' : 'Sin acceso de responsable (conservar contacto histórico)'}</option>
+            <c:forEach var="persona" items="${responsables}">
+                <c:set var="noDisponible" value="${(persona.rol == 'COMEDOR' && persona.comedorId != comedor.id) || (not empty persona.comedorResponsableId && persona.comedorResponsableId != comedor.id)}"/>
+                <option value="${persona.id}" data-email="<c:out value='${persona.email}'/>" ${responsableSeleccionado == persona.id ? 'selected' : ''} ${noDisponible ? 'disabled' : ''}><c:out value="${persona.nombre} ${persona.apellido}"/> · <c:out value="${persona.email}"/>${persona.estado != 'ACTIVO' ? ' (cuenta inactiva)' : ''}${noDisponible ? ' (asignado a otro comedor)' : ''}</option>
+            </c:forEach>
+        </select>
+        <p class="form-text mb-1" id="responsable-correo" data-responsable-correo aria-live="polite"><c:forEach var="persona" items="${responsables}"><c:if test="${responsableSeleccionado == persona.id}">Correo de acceso: <c:out value="${persona.email}"/>.</c:if></c:forEach></p>
+        <p class="form-text" id="responsable-ayuda">La persona usa su correo y contraseña actuales. Si es donador, conserva sus aportes y obtiene «Gestionar mi comedor». Los administradores no pueden asignarse. Las nuevas cuentas aparecen al volver a abrir este formulario.</p>
+        <c:if test="${comedor.id != 0 && empty comedor.responsableId && not empty comedor.responsable}"><p class="form-text">Contacto histórico: <c:out value="${comedor.responsable}"/>. Selecciona su cuenta para habilitarle el acceso.</p></c:if>
     </div>
     <div class="col-md-6">
         <label class="form-label" for="telefono">Teléfono celular (9 dígitos)</label>
@@ -92,4 +102,3 @@
     </div>
 </form>
 <%@ include file="/views/common/footer.jspf" %>
-message.txt

@@ -2,6 +2,7 @@
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="titulo" value="Solicitudes de recojo"/>
 <%@ include file="/views/common/header.jspf" %>
+<%@ include file="/views/logistica/nav-admin.jspf" %>
 <div class="page-heading">
 <h1>Solicitudes de recojo</h1></div>
 <p>Solicitado no significa confirmado. El administrador verifica el recojo físico. El comedor confirma la recepción final desde su propia cuenta.</p>
@@ -10,7 +11,7 @@
 <div class="col-md-6"><label for="estado" class="form-label">Estado</label><select class="form-select" name="estado" id="estado"><option value="">Todos</option><c:forTokens var="e" items="SOLICITADO,PROGRAMADO,RECOGIDO,COMPLETADO,RECHAZADO,CANCELADO,INCUMPLIDO" delims=","><option ${param.estado == e ? 'selected' : ''}>${e}</option></c:forTokens></select></div>
 <div><button class="btn btn-primary">Filtrar</button></div></form>
 <c:forEach var="s" items="${recojos}">
-<section class="panel my-3">
+<section class="panel my-3" id="solicitud-${s.id}">
 <h2 class="h4">Solicitud #${s.id} · Donación #${s.donacionId}</h2>
 <span class="badge text-bg-secondary"><c:out value="${s.estado}"/></span>
 <p>Donador: <c:out value="${s.donador}"/> · <c:out value="${s.email}"/></p>

@@ -1,5 +1,7 @@
 # Modelo de datos actualizado y completo — Comedor Solidario T3
 
+**Ampliación del 2 de diciembre:** los archivos e imágenes de esta carpeta son la captura anterior a la vinculación de responsables. La nueva migración `database/migracion_t3_responsables.sql` añade `comedores.responsable_id INT NULL UNIQUE`, FK a `usuarios.id`. El esquema completo pasa a 15 tablas, 135 columnas y 21 FK. Para obtener el modelo físico vigente, aplicar manualmente la migración y repetir Reverse Engineer en Workbench. El esquema anterior se conserva como antecedente; no representa ese vínculo nuevo.
+
 Generado el 1 de diciembre de 2026 a partir de consultas de solo lectura a MySQL 8.4.10 y contrastado con las dos migraciones T3 del proyecto. No se modificaron las tablas ni los datos de la base habitual. No se exportaron registros personales ni contraseñas: únicamente nombres de campos y estructura.
 
 ## Qué modelo representa

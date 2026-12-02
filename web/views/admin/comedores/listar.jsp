@@ -9,7 +9,7 @@
 </div>
 <a class="btn btn-primary mb-4" href="${ctx}/admin/comedores/formulario">+ Crear comedor</a>
 <div class="panel table-responsive">
-    <table class="table align-middle">
+    <table class="table align-middle" data-order-columns="ID|Nombre|Distrito" data-order-original="false">
         <thead>
             <tr>
                 <th>ID</th>

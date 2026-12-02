@@ -18,7 +18,7 @@ public class AdminUsuarioServlet extends BaseServlet {
         if(r.getParameter("id")!=null)u=dao.buscar(id(r.getParameter("id")));
         if(u==null || (r.getServletPath().endsWith("/detalle") && u.getId()==0)){s.sendError(404);return;}
         if("ADMIN".equals(u.getRol()) && r.getServletPath().endsWith("/formulario")){s.sendError(403);return;}
-        r.setAttribute("comedores",new ComedorDAO().listar(true,null,null,null));
+        opcionesFormulario(r,u);
         r.setAttribute("item",u);vista(r,s,"admin/usuarios/"+(r.getServletPath().endsWith("/detalle")?"detalle.jsp":"formulario.jsp"));
     }
     protected void post(HttpServletRequest r,HttpServletResponse s) throws ServletException,IOException,SQLException {
@@ -42,14 +42,26 @@ public class AdminUsuarioServlet extends BaseServlet {
                 Usuario anterior=dao.buscar(u.getId());
                 if(anterior!=null)r.setAttribute("estadoOriginal",anterior.getEstado());
             }
-            u.setRol(opcion(r.getParameter("rol"),"DONADOR","COMEDOR"));
-            if("COMEDOR".equals(u.getRol()))u.setComedorId(id(r.getParameter("comedorId")));
+            u.setRol(opcion(r.getParameter("rol"),"DONADOR","DONADOR_ENCARGADO","COMEDOR"));
+            if(!"DONADOR".equals(u.getRol()))u.setComedorId(id(r.getParameter("comedorId")));
             u.setNombre(texto(r,"nombre",80,true));u.setApellido(texto(r,"apellido",80,true));u.setEmail(email(r));u.setTelefono(telefono(r.getParameter("telefono")));u.setEstado(opcion(r.getParameter("estado"),"ACTIVO","INACTIVO"));
             if(u.getId()==0)u.setPasswordHash(PasswordUtil.hash(passwordConfirmada(r)));
             Usuario existente=dao.buscarEmail(u.getEmail());
             if(existente!=null && existente.getId()!=u.getId())throw new IllegalArgumentException("El correo ya está registrado.");
             new com.comedorsolidario.service.logistica.LogisticaService().guardarDonador(u,texto(r,"motivo",1000,false),usuarioId(r));ir(r,s,"/admin/usuarios","Cuenta guardada correctamente.");
-        }catch(IllegalArgumentException e){s.setStatus(400);r.setAttribute("error",e.getMessage());r.setAttribute("item",u);r.setAttribute("comedores",new ComedorDAO().listar(true,null,null,null));vista(r,s,"admin/usuarios/formulario.jsp");}
-        catch(java.sql.SQLIntegrityConstraintViolationException e){s.setStatus(400);r.setAttribute("error","El correo ya está registrado.");r.setAttribute("item",u);r.setAttribute("comedores",new ComedorDAO().listar(true,null,null,null));vista(r,s,"admin/usuarios/formulario.jsp");}
+        }catch(IllegalArgumentException e){s.setStatus(400);r.setAttribute("error",e.getMessage());r.setAttribute("item",u);opcionesFormulario(r,u);vista(r,s,"admin/usuarios/formulario.jsp");}
+        catch(java.sql.SQLIntegrityConstraintViolationException e){s.setStatus(400);r.setAttribute("error","No se pudo guardar: revisa que el correo sea único y que el comedor seleccionado siga disponible.");r.setAttribute("item",u);opcionesFormulario(r,u);vista(r,s,"admin/usuarios/formulario.jsp");}
+    }
+    private void opcionesFormulario(HttpServletRequest r,Usuario u) throws SQLException {
+        var comedores=new ComedorDAO().listar(false,null,null,null);
+        String rolBase=u.getRol();Integer comedorBase=u.getComedorId();
+        if(u.getId()!=0 && "DONADOR".equals(u.getRol())) {
+            for(Comedor comedor:comedores)if(java.util.Objects.equals(comedor.getResponsableId(),u.getId())) {
+                rolBase="DONADOR_ENCARGADO";comedorBase=comedor.getId();break;
+            }
+        }
+        Integer asignado=comedorBase;
+        r.setAttribute("rolBase",rolBase);r.setAttribute("comedorBase",comedorBase);
+        r.setAttribute("comedores",comedores.stream().filter(c->"ACTIVO".equals(c.getEstado()) || java.util.Objects.equals(c.getId(),asignado)).toList());
     }
 }
