@@ -38,6 +38,24 @@ public final class ResumenProductosService {
         return catalogo;
     }
 
+    /** Total solicitado de cada producto del catálogo (clave: ID), emparejado por nombre y unidad. */
+    public Map<Integer, ResumenProducto> porProducto(List<Producto> productos, List<ResumenProducto> resumen) {
+        Map<Integer, ResumenProducto> totales = new HashMap<>();
+        for (Producto p : productos) {
+            String clave = normalizar(p.getNombre()) + "\u0000" + unidad(p.getUnidad());
+            resumen.stream().filter(x -> clave.equals(normalizar(x.getNombre()) + "\u0000" + x.getUnidad()))
+                    .findFirst().ifPresent(x -> totales.put(p.getId(), x));
+        }
+        return totales;
+    }
+
+    /** Necesidades activas escritas manualmente que no corresponden a ningún producto del catálogo. */
+    public List<ResumenProducto> sinCatalogo(List<Producto> productos, List<ResumenProducto> resumen) {
+        Set<String> claves = new HashSet<>();
+        for (Producto p : productos) claves.add(normalizar(p.getNombre()) + "\u0000" + unidad(p.getUnidad()));
+        return resumen.stream().filter(x -> !claves.contains(normalizar(x.getNombre()) + "\u0000" + x.getUnidad())).toList();
+    }
+
     private String normalizar(String valor) {
         return Normalizer.normalize(valor == null ? "" : valor.trim(), Normalizer.Form.NFD)
                 .replaceAll("\\p{M}", "").replaceAll("\\s+", " ").toLowerCase(Locale.ROOT);

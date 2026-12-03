@@ -26,14 +26,9 @@ public class AdminProductoServlet extends BaseServlet {
             return;
         }
         if(r.getServletPath().equals("/admin/productos")) {
-            List<Necesidad> necesidades = new NecesidadDAO().listar(null, true);
-            r.setAttribute("catalogo", new ResumenProductosService().resumir(necesidades));
-            r.setAttribute("items", dao.listar());
-            if (r.getParameter("editarId") != null) {
-                Producto editando = dao.buscar(id(r.getParameter("editarId")));
-                if (editando != null) r.setAttribute("item", editando);
-            }
-            vista(r,s,"admin/productos/listar.jsp");
+            // El catálogo se gestiona en la página única "Necesidades y productos".
+            String editar = r.getParameter("editarId");
+            ir(r,s,"/admin/necesidades"+(editar!=null ? "?editarProducto="+id(editar) : "")+"#catalogo",null);
             return;
         }
         Producto o=new Producto();o.setEstado("ACTIVO");
@@ -46,20 +41,21 @@ public class AdminProductoServlet extends BaseServlet {
         
         vista(r,s,"admin/productos/formulario.jsp");
     }
+    private static final String CATALOGO = "/admin/necesidades#catalogo";
     protected void post(HttpServletRequest r,HttpServletResponse s) throws ServletException,IOException,SQLException {
         ProductoDAO dao=new ProductoDAO();
         String accion=opcion(r.getParameter("accion"),"guardar","estado", "eliminar");
         if ("eliminar".equals(accion)) {
             try {
                 dao.eliminar(id(r.getParameter("id")));
-                ir(r, s, "/admin/productos", "Registro eliminado definitivamente.");
+                ir(r, s, CATALOGO, "Producto eliminado definitivamente.");
             } catch (IllegalArgumentException e) {
                 r.getSession().setAttribute("errorAccion", e.getMessage());
-                ir(r, s, "/admin/productos", null);
+                ir(r, s, CATALOGO, null);
             }
             return;
         }
-        if("estado".equals(accion)){dao.cambiarEstado(id(r.getParameter("id")),opcion(r.getParameter("estado"),"ACTIVO","INACTIVO"));ir(r,s,"/admin/productos","Estado actualizado.");return;}
+        if("estado".equals(accion)){dao.cambiarEstado(id(r.getParameter("id")),opcion(r.getParameter("estado"),"ACTIVO","INACTIVO"));ir(r,s,CATALOGO,"Estado del producto actualizado.");return;}
         Producto o=new Producto();
         try {
             if(r.getParameter("id")!=null && !"0".equals(r.getParameter("id")))o.setId(id(r.getParameter("id")));
@@ -68,17 +64,16 @@ public class AdminProductoServlet extends BaseServlet {
             o.setUnidad(opcion(r.getParameter("unidad"),"kg","litros","unidades","cajas"));
             o.setEstado(opcion(r.getParameter("estado"),"ACTIVO","INACTIVO"));
             
-            dao.guardar(o);ir(r,s,"/admin/productos","Producto guardado correctamente en el catálogo.");
+            dao.guardar(o);ir(r,s,CATALOGO,"Producto guardado correctamente en el catálogo.");
         }catch(IllegalArgumentException e){
             s.setStatus(400);
             r.setAttribute("error",e.getMessage());
-            r.setAttribute("item",o);
             if ("listar".equals(r.getParameter("origen"))) {
-                List<Necesidad> necesidades = new NecesidadDAO().listar(null, true);
-                r.setAttribute("catalogo", new ResumenProductosService().resumir(necesidades));
-                r.setAttribute("items", dao.listar());
-                vista(r,s,"admin/productos/listar.jsp");
+                r.setAttribute("productoForm",o);
+                NecesidadServlet.prepararListado(r);
+                vista(r,s,"admin/necesidades/listar.jsp");
             } else {
+                r.setAttribute("item",o);
                 formulario(r,s);
             }
         }

@@ -8,6 +8,8 @@ import java.sql.SQLException;
 import com.comedorsolidario.dao.*;
 import com.comedorsolidario.model.*;
 import com.comedorsolidario.util.*;
+import com.comedorsolidario.service.ResumenProductosService;
+import java.util.List;
 import static com.comedorsolidario.util.ValidacionUtil.*;
 
 @WebServlet({"/admin/necesidades", "/admin/necesidades/formulario", "/admin/necesidades/detalle"})
@@ -35,15 +37,31 @@ public class NecesidadServlet extends BaseServlet {
             r.setAttribute("necesidad", n);
             formulario(r, s);
         } else {
-            String comedorId = r.getParameter("comedorId");
-            r.setAttribute(
-                    "necesidades",
-                    dao.listar(
-                            comedorId == null || comedorId.isBlank() ? null : id(comedorId),
-                            false));
-            r.setAttribute("comedores", new ComedorDAO().listar(false, null, null, null));
+            if (r.getParameter("editarProducto") != null) {
+                Producto editando = new ProductoDAO().buscar(id(r.getParameter("editarProducto")));
+                if (editando != null) r.setAttribute("productoForm", editando);
+            }
+            prepararListado(r);
             vista(r, s, "admin/necesidades/listar.jsp");
         }
+    }
+
+    /**
+     * Página única "Necesidades y productos": necesidades por comedor y catálogo de productos
+     * con el total solicitado. También la usa AdminProductoServlet al mostrar errores del catálogo.
+     */
+    static void prepararListado(HttpServletRequest r) throws SQLException {
+        NecesidadDAO dao = new NecesidadDAO();
+        String comedorId = r.getParameter("comedorId");
+        r.setAttribute("necesidades",
+                dao.listar(comedorId == null || comedorId.isBlank() ? null : id(comedorId), false));
+        r.setAttribute("comedores", new ComedorDAO().listar(false, null, null, null));
+        List<Producto> productos = new ProductoDAO().listar();
+        ResumenProductosService servicio = new ResumenProductosService();
+        List<ResumenProducto> resumen = servicio.resumir(dao.listar(null, true));
+        r.setAttribute("productos", productos);
+        r.setAttribute("totalesProducto", servicio.porProducto(productos, resumen));
+        r.setAttribute("solicitadosSinCatalogo", servicio.sinCatalogo(productos, resumen));
     }
 
     private void formulario(HttpServletRequest r, HttpServletResponse s)

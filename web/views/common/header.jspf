@@ -57,10 +57,9 @@
                 <div class="container d-flex flex-wrap gap-2 py-2">
                     <a href="${ctx}/admin/dashboard">Dashboard</a>
                     <a href="${ctx}/admin/comedores">Comedores</a>
-                    <a href="${ctx}/admin/necesidades">Necesidades</a>
+                    <a href="${ctx}/admin/necesidades">Necesidades y productos</a>
                     <a href="${ctx}/admin/donaciones">Donaciones</a>
                     <a href="${ctx}/admin/usuarios">Usuarios</a>
-                    <a href="${ctx}/admin/productos">Productos</a>
                     <a href="${ctx}/admin/campanias">Campañas</a>
                     <a href="${ctx}/admin/entregas">Entregas e incidencias</a>
                     <a href="${ctx}/admin/logistica/dashboard" ${pageContext.request.getAttribute('jakarta.servlet.forward.servlet_path') == '/admin/logistica' ? 'aria-current="page"' : ''}>Logística</a>

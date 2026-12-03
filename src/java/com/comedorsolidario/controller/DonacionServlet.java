@@ -119,6 +119,10 @@ public class DonacionServlet extends BaseServlet {
                         if (prod == null || !"ACTIVO".equals(prod.getEstado())) {
                             throw new IllegalArgumentException("Selecciona un producto válido y activo del catálogo.");
                         }
+                        if (!d.getTipo().equals(prod.getCategoria())) {
+                            throw new IllegalArgumentException("El producto «" + prod.getNombre() + "» no pertenece a la categoría "
+                                    + d.getTipo().toLowerCase() + ". Elige un producto de esa categoría o usa Otro producto.");
+                        }
                         unidadElegida = prod.getUnidad();
                         etiquetaProducto = prod.getNombre();
                     } else {

@@ -1,0 +1,7 @@
+# Copiar como db.properties y completar con la conexion MySQL de ESTE equipo.
+# El archivo .example no se carga automaticamente. No contiene credenciales reales.
+# Si el puerto no es 3306, cambiarlo aqui. Usar / en la URL.
+db.url=jdbc:mysql://localhost:3306/comedor_solidario?sslMode=DISABLED&allowPublicKeyRetrieval=true&connectionTimeZone=America/Lima
+db.user=TU_USUARIO_MYSQL
+db.password=TU_CONTRASENA_MYSQL
+

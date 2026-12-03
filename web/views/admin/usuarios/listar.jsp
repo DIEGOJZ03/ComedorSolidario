@@ -54,34 +54,13 @@
                                         <a class="btn btn-sm btn-outline-primary"
                                             href="${ctx}/admin/usuarios/detalle?id=${item.id}">Ver</a>
                                         <c:choose>
-                                            <c:when test="${item.rol != 'ADMIN'}"><a
-                                                    class="btn btn-sm btn-outline-secondary"
+                                            <c:when test="${item.rol != 'ADMIN'}">
+                                                <a class="btn btn-sm btn-outline-secondary"
                                                     href="${ctx}/admin/usuarios/formulario?id=${item.id}">Editar</a>
-                                                <form method="post" action="${ctx}/admin/usuarios" data-confirm
-                                                    data-confirm-title="${item.estado == 'ACTIVO' ? 'Desactivar registro' : 'Reactivar registro'}"
-                                                    data-confirm-label="${item.estado == 'ACTIVO' ? 'Desactivar' : 'Reactivar'}"
-                                                    data-confirm-message="${item.estado == 'ACTIVO' ? 'El registro quedará inactivo. Se conservarán sus datos y podrás reactivarlo.' : 'El registro volverá a estar activo con sus datos conservados.'}">
-                                                    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                                                    <input type="hidden" name="id" value="${item.id}">
-                                                    <input type="hidden" name="accion" value="estado"><label>Motivo<input class="form-control" name="motivo" maxlength="1000" required></label><input type="hidden" name="estado"
-                                                        value="${item.estado == 'ACTIVO' ? 'INACTIVO' : 'ACTIVO'}">
-                                                    <button class="btn btn-sm btn-outline-secondary"
-                                                        type="submit">${item.estado == 'ACTIVO' ? 'Desactivar' :
-                                                        'Reactivar'}</button>
-                                                </form>
-                                                <form method="post" action="${ctx}/admin/usuarios" data-confirm
-                                                    data-confirm-title="Eliminar definitivamente"
-                                                    data-confirm-label="Eliminar definitivamente"
-                                                    data-confirm-message="Se borrará de la base de datos el registro #${item.id}. Esta acción no se puede deshacer ni reactivar. Si tiene registros relacionados, el borrado será rechazado. ¿Deseas continuar?">
-                                                    <input type="hidden" name="csrf" value="${sessionScope.csrf}">
-                                                    <input type="hidden" name="accion" value="eliminar">
-                                                    <input type="hidden" name="id" value="${item.id}">
-                                                    <button class="btn btn-sm btn-outline-danger"
-                                                        type="submit">Eliminar</button>
-                                                </form>
                                             </c:when>
-                                            <c:otherwise><span class="small text-secondary">Cuenta administrativa
-                                                    protegida</span></c:otherwise>
+                                            <c:otherwise>
+                                                <span class="small text-secondary">Cuenta administrativa protegida</span>
+                                            </c:otherwise>
                                         </c:choose>
                                     </div>
                                 </td>

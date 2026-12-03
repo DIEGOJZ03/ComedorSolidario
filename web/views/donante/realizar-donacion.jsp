@@ -17,6 +17,13 @@
             <input type="hidden" name="csrf" value="${sessionScope.csrf}">
 
             <div class="col-12" id="contenedor-donaciones" data-limite="${limiteLote}">
+                <%-- Catálogo completo (fuera de los bloques para que no se duplique al agregar donaciones). --%>
+                <template id="catalogoProductosDonacion">
+                    <c:forEach var="prod" items="${productos}">
+                        <option value="${fn:escapeXml(prod.nombre)}" data-id="${prod.id}" data-unidad="${prod.unidad}" data-cat="${prod.categoria}"></option>
+                    </c:forEach>
+                    <option value="Otros (especificar otro producto)" data-id="OTRO" data-unidad="" data-cat="TODOS"></option>
+                </template>
                 <div class="donacion-bloque donation-step" data-donacion-item>
                     <div class="d-flex justify-content-between align-items-center mb-3 donacion-bloque-header" hidden>
                         <h2 class="h5 mb-0" data-donacion-titulo>Donación #1</h2>
@@ -72,22 +79,17 @@
                             <label class="form-label d-block" for="productoNombreInput">Catálogo rápido por categoría</label>
                             <div class="choice-pills mb-2" data-productos-chips>
                                 <c:forEach var="prod" items="${productos}">
-                                    <c:set var="nombreLow" value="${fn:toLowerCase(prod.nombre)}"/>
-                                    <c:set var="catProd" value="${(fn:contains(nombreLow, 'olla') || fn:contains(nombreLow, 'utensil') || fn:contains(nombreLow, 'plato') || fn:contains(nombreLow, 'cubierto') || fn:contains(nombreLow, 'cocina')) ? 'UTENSILIOS' : 'ALIMENTOS'}"/>
-                                    <button type="button" class="choice-pill" data-prod-chip data-cat="${catProd}" data-nombre="${fn:escapeXml(prod.nombre)}">
+                                    <button type="button" class="choice-pill" data-prod-chip data-cat="${prod.categoria}" data-nombre="${fn:escapeXml(prod.nombre)}">
                                         <c:out value="${prod.nombre}"/> <small>(<c:out value="${prod.unidad}"/>)</small>
                                     </button>
                                 </c:forEach>
                                 <button type="button" class="choice-pill" data-prod-chip data-cat="TODOS" data-nombre="Otros (especificar otro producto)">+ Otro producto</button>
                             </div>
-                            <input class="form-control" list="listaProductosCatalogo" id="productoNombreInput" name="productoNombreInput" data-producto-input placeholder="O escribe aquí para buscar en el catálogo..." autocomplete="off" value='<c:out value="${param.productoNombreInput}"/>'>
+                            <p class="small text-secondary mb-2" data-sin-productos-categoria hidden>Aún no hay productos de esta categoría en el catálogo. Usa <strong>+ Otro producto</strong> para escribirlo.</p>
+                            <input class="form-control" list="listaProductosCatalogo" id="productoNombreInput" name="productoNombreInput" data-producto-input placeholder="O escribe aquí para buscar en la categoría elegida..." autocomplete="off" value='<c:out value="${param.productoNombreInput}"/>'>
                             <input type="hidden" name="productoSeleccionado" data-producto-id-hidden value='<c:out value="${param.productoSeleccionado}"/>'>
-                            <datalist id="listaProductosCatalogo">
-                                <c:forEach var="prod" items="${productos}">
-                                    <option value="${prod.nombre}" data-id="${prod.id}" data-unidad="${prod.unidad}"></option>
-                                </c:forEach>
-                                <option value="Otros (especificar otro producto)" data-id="OTRO" data-unidad=""></option>
-                            </datalist>
+                            <%-- El JavaScript llena esta lista solo con los productos de la categoría elegida. --%>
+                            <datalist id="listaProductosCatalogo"></datalist>
                         </div>
 
                         <div class="col-12" data-seccion-otro-producto hidden>
@@ -196,5 +198,5 @@
         </form>
     </c:otherwise>
 </c:choose>
-<script src="${ctx}/assets/js/logistica.js?v=20261202-2" defer></script>
+<script src="${ctx}/assets/js/logistica.js?v=20261202-3" defer></script>
 <%@ include file="/views/common/footer.jspf" %>
